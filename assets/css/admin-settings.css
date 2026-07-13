@@ -1,0 +1,7 @@
+.devawbrentbk-settings-panel {
+    display: none;
+}
+
+.devawbrentbk-settings-panel.is-active {
+    display: block;
+}

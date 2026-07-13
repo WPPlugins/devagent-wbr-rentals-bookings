@@ -1,0 +1,304 @@
+.devawbrentbk-booking-surface {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid #dcdcde;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.devawbrentbk-booking-surface h3 {
+    margin: 0 0 0.5rem;
+}
+
+.devawbrentbk-booking-help {
+    margin: 0 0 1rem;
+    color: #38506b;
+}
+
+.devawbrentbk-booking-availability-help {
+    margin: -0.35rem 0 1rem;
+    color: #4f5f73;
+    font-size: 0.92rem;
+}
+
+.devawbrentbk-booking-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.devawbrentbk-booking-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    background: #f6f7f7;
+    color: #1d2327;
+    font-size: 0.95rem;
+}
+
+.devawbrentbk-booking-legend__dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.devawbrentbk-booking-legend__item.is-available .devawbrentbk-booking-legend__dot {
+    background: #ffffff;
+    border: 1px solid #c3c4c7;
+}
+
+.devawbrentbk-booking-legend__item.is-limited .devawbrentbk-booking-legend__dot {
+    background: #f5e6a7;
+}
+
+.devawbrentbk-booking-legend__item.is-unavailable .devawbrentbk-booking-legend__dot {
+    background: #dcdcde;
+}
+
+.devawbrentbk-booking-calendar {
+    margin-bottom: 0.75rem;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker {
+    width: 100%;
+    border: 1px solid #dcdcde;
+    box-shadow: none;
+    border-radius: 12px;
+    --adp-width: 100%;
+    --adp-day-cell-width: minmax(0, 1fr);
+    --adp-day-cell-height: 54px;
+    --adp-background-color-selected: #dfefff;
+    --adp-background-color-selected-other-month: #dfefff;
+    --adp-background-color-selected-focused: #cfe6ff;
+    --adp-background-color-in-range: #edf5ff;
+    --adp-background-color-in-range-focused: #e3f0ff;
+    --adp-cell-border-color-in-range: #1e73be;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-nav {
+    padding: 0.75rem;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-nav--title {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-body--day-name {
+    color: #f08a00;
+    font-size: 0.78rem;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-body--cells.-days- {
+    grid-auto-rows: 54px;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day- {
+    position: relative;
+    border-radius: 1px;
+    border: 1px solid transparent;
+    background: #ffffff;
+    color: #1d2327;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-available {
+    background: #ffffff;
+    color: #12212f;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-limited {
+    background: #fff8e5;
+    color: #12212f;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable.-disabled- {
+    background: #f3f4f5;
+    color: #a7aaad;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading.-disabled- {
+    background: #fafafa;
+    color: #c3c4c7;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable .devawbrentbk-day-number,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable.-disabled- .devawbrentbk-day-number {
+    color: #a7aaad;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected-,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from-,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to- {
+    background: #ffffff;
+    color: #0b4f8a;
+    border: 2px solid #1e73be;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-in-range- {
+    background: #edf5ff;
+    color: #0f2f4a;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected- .devawbrentbk-day-number,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from- .devawbrentbk-day-number,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to- .devawbrentbk-day-number {
+    color: #0b4f8a;
+    font-weight: 700;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected-.is-unavailable,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from-.is-unavailable,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to-.is-unavailable {
+    border-color: #c3c4c7;
+}
+
+.devawbrentbk-day-number {
+    font-size: 1rem;
+    color: inherit;
+}
+
+.devawbrentbk-day-capacity {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.62rem;
+    line-height: 1.1;
+    color: #4f5f73;
+    text-align: center;
+}
+
+.devawbrentbk-booking-selection,
+.devawbrentbk-booking-feedback {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: #f6f7f7;
+    color: #1d2327;
+}
+
+.devawbrentbk-booking-selection.is-empty,
+.devawbrentbk-booking-feedback.is-empty {
+    display: none;
+}
+
+.devawbrentbk-booking-feedback.is-info {
+    background: #eef4ff;
+    color: #1b4f9c;
+}
+
+.devawbrentbk-booking-feedback.is-success {
+    background: #edfaef;
+    color: #0f5f28;
+}
+
+.devawbrentbk-booking-feedback.is-warning {
+    background: #fff8e5;
+    color: #8a5a00;
+}
+
+.devawbrentbk-booking-feedback.is-error {
+    background: #fbeaea;
+    color: #8a2424;
+}
+
+@media (max-width: 640px) {
+    .devawbrentbk-booking-calendar .air-datepicker-body--cells.-days- {
+        grid-auto-rows: 46px;
+    }
+
+    .devawbrentbk-day-capacity {
+        font-size: 0.56rem;
+        left: 3px;
+        right: 3px;
+    }
+}
+
+/* Booking calendar: available days stay visually neutral; unavailable days are clearly muted. */
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-available,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-limited {
+    background: #ffffff;
+    color: #111827;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable.-disabled-,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading.-disabled- {
+    background: #f4f4f5;
+    color: #b8bcc2;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable .devawbrentbk-day-number,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable.-disabled- .devawbrentbk-day-number,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading .devawbrentbk-day-number,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading.-disabled- .devawbrentbk-day-number {
+    color: #b8bcc2;
+    font-weight: 400;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable:hover,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable.-focus-,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading:hover,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading.-focus- {
+    background: #f4f4f5;
+    color: #b8bcc2;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected-,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from-,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to- {
+    background: #ffffff;
+    color: #0b4f8a;
+    border: 2px solid #1e73be;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-in-range- {
+    background: #edf5ff;
+    color: #0f2f4a;
+}
+
+/* Adjacent-month days should only look disabled when they are really unavailable. */
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-other-month-.devawbrentbk-day.is-available,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-other-month-.devawbrentbk-day.is-limited {
+    background: #ffffff;
+    color: #111827;
+    opacity: 1;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-other-month-.devawbrentbk-day.is-available .devawbrentbk-day-number,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-other-month-.devawbrentbk-day.is-limited .devawbrentbk-day-number {
+    color: #111827;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-other-month-.devawbrentbk-day.is-unavailable,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-other-month-.devawbrentbk-day.is-loading {
+    background: #f4f4f5;
+    color: #b8bcc2;
+    opacity: 1;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-unavailable .devawbrentbk-day-capacity,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-loading .devawbrentbk-day-capacity {
+    display: none;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected- .devawbrentbk-day-capacity,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from- .devawbrentbk-day-capacity,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to- .devawbrentbk-day-capacity {
+    color: #0b4f8a;
+    font-weight: 600;
+}

@@ -1,0 +1,45 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DevAgent WBR 1.0.0\n"
+"Report-Msgid-Bugs-To: https://devagent.es/devagent-wbr/\n"
+"POT-Creation-Date: 2026-04-27 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: devagent-wbr-rentals-bookings\n"
+
+#. Plugin Name of the plugin
+msgid "DevAgent WBR — Rentals and Bookings for WooCommerce"
+msgstr ""
+
+#. Description of the plugin
+msgid "Lightweight and extensible rentals and bookings for WooCommerce."
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "Uninstall behavior"
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "Choose what should happen when DevAgent WBR is deleted from the Plugins screen. This setting is not applied on deactivation."
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "Do not delete plugin data"
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "Recommended. Settings, product booking rules and calendar rules are kept if you reinstall the plugin later."
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "Delete DevAgent WBR plugin data"
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "Removes DevAgent WBR settings, cache data and product-level booking rules. WooCommerce orders, sales data and order item booking details are preserved."
+msgstr ""
+
+#: src/support/compatibility.php
+msgid "DevAgent WBR requires WooCommerce %1$s or newer to be installed and active."
+msgstr ""
