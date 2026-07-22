@@ -179,7 +179,8 @@
     }
 
     function updateVariationId(surface) {
-        var variationInput = document.querySelector('input.variation_id');
+        var variationForm = surface.closest('form.variations_form') || document.querySelector('form.variations_form');
+        var variationInput = variationForm ? variationForm.querySelector('input.variation_id') : document.querySelector('input.variation_id');
         var hiddenVariation = surface.querySelector('.devawbrentbk-hidden-variation-id');
         if (!hiddenVariation) {
             return 0;
@@ -290,7 +291,58 @@
             return allowed;
         }
 
-        function syncSelectionFromPicker() {
+        function selectedUnits() {
+            if (!hiddenStart.value || !hiddenEnd.value) {
+                return null;
+            }
+
+            var start = parseYmd(hiddenStart.value);
+            var end = parseYmd(hiddenEnd.value);
+            if (!start || !end) {
+                return null;
+            }
+
+            var diff = Math.round((end.getTime() - start.getTime()) / 86400000);
+            if (config.billingMode === 'night') {
+                return diff > 0 ? diff : null;
+            }
+
+            return diff >= 0 ? diff + 1 : null;
+        }
+
+        function selectionIsValid() {
+            var units = selectedUnits();
+            if (!variationIsReady() || units === null || !selectionReadyForSubmit()) {
+                return false;
+            }
+
+            var availableQty = selectedRangeAvailableQuantity();
+            return availableQty === null || selectedQuantity() <= availableQty;
+        }
+
+        function emitSelectionChanged(source) {
+            var allowedSources = ['init', 'dates', 'variation', 'quantity', 'clear'];
+            if (allowedSources.indexOf(source) === -1) {
+                source = 'dates';
+            }
+
+            surface.dispatchEvent(new CustomEvent('devawbrentbk_booking_selection_changed', {
+                bubbles: true,
+                detail: {
+                    productId: productId,
+                    variationId: updateVariationId(surface),
+                    startDate: hiddenStart.value || '',
+                    endDate: hiddenEnd.value || '',
+                    billingMode: config.billingMode === 'night' ? 'night' : 'day',
+                    units: selectedUnits(),
+                    quantity: selectedQuantity(),
+                    valid: selectionIsValid(),
+                    source: source
+                }
+            }));
+        }
+
+        function syncSelectionFromPicker(source, shouldEmit) {
             if (!picker) {
                 return;
             }
@@ -314,14 +366,22 @@
             if (startDate && endDate) {
                 renderFeedback(feedback, '', '');
             }
+
+            if (shouldEmit !== false) {
+                emitSelectionChanged(startDate || endDate ? (source || 'dates') : 'clear');
+            }
         }
 
-        function clearSelection() {
+        function clearSelection(source, shouldEmit) {
             hiddenStart.value = '';
             hiddenEnd.value = '';
             renderSelection(selection, '', '');
             if (picker) {
                 picker.clear({ silent: true });
+            }
+
+            if (shouldEmit !== false) {
+                emitSelectionChanged(source || 'clear');
             }
         }
 
@@ -581,19 +641,32 @@
                 };
             },
             onSelect: function (_context) {
-                syncSelectionFromPicker();
+                syncSelectionFromPicker('dates', true);
             }
         });
 
         updateVariationId(surface);
         renderSelection(selection, '', '');
         renderFeedback(feedback, requiresVariation ? config.i18n.selectVariation : '', requiresVariation ? 'info' : '');
+        emitSelectionChanged('init');
         fetchAvailabilityAround(picker.viewDate);
 
         if (addToCartForm) {
+            var quantityInput = addToCartForm.querySelector('input.qty[name="quantity"], input[name="quantity"], select[name="quantity"]');
+            if (quantityInput) {
+                ['input', 'change'].forEach(function (eventName) {
+                    quantityInput.addEventListener(eventName, function () {
+                        if (hiddenStart.value && hiddenEnd.value) {
+                            quantityIsAllowedForSelection();
+                        }
+                        emitSelectionChanged('quantity');
+                    });
+                });
+            }
+
             addToCartForm.addEventListener('submit', function (event) {
                 updateVariationId(surface);
-                syncSelectionFromPicker();
+                syncSelectionFromPicker('dates', false);
 
                 if (requiresVariation && updateVariationId(surface) <= 0) {
                     event.preventDefault();
@@ -627,8 +700,9 @@
             var refreshForVariationChange = function () {
                 monthData.clear();
                 monthMeta.clear();
-                clearSelection();
+                clearSelection('clear', true);
                 updateVariationId(surface);
+                emitSelectionChanged('variation');
                 fetchAvailabilityAround(picker.viewDate);
             };
 

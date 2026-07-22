@@ -1,45 +1,1030 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DevAgent WBR 1.0.0\n"
+"Project-Id-Version: DevAgent WBR 1.1.0\n"
 "Report-Msgid-Bugs-To: https://devagent.es/devagent-wbr/\n"
-"POT-Creation-Date: 2026-04-27 00:00+0000\n"
+"POT-Creation-Date: 2026-07-16 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: devagent-wbr-rentals-bookings\n"
 
-#. Plugin Name of the plugin
-msgid "DevAgent WBR — Rentals and Bookings for WooCommerce"
+#: src/services/booking_meta_formatter.php:63 src/services/booking_meta_formatter.php:72
+msgid "%1$d %2$s"
 msgstr ""
 
-#. Description of the plugin
-msgid "Lightweight and extensible rentals and bookings for WooCommerce."
+#: src/admin/calendar_bookings_module.php:689
+msgid "+ Capacity"
 msgstr ""
 
-#: src/admin/admin_module.php
-msgid "Uninstall behavior"
+#: src/frontend/frontend_booking_module.php:147
+msgid "1 day"
 msgstr ""
 
-#: src/admin/admin_module.php
+#: src/frontend/frontend_booking_module.php:148
+msgid "1 night"
+msgstr ""
+
+#: src/infrastructure/woocommerce/booking_purchase_flow_module.php:277
+msgid "A booking in your cart is no longer available."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:712
+msgid "A custom capacity value was set for that date, including zero."
+msgstr ""
+
+#: src/services/booking_request_validator.php:36
+msgid "A valid product is required for booking."
+msgstr ""
+
+#: src/api/availability_rest_controller.php:63
+msgid "A valid product_id is required."
+msgstr ""
+
+#: src/admin/admin_module.php:671
+msgid "Active"
+msgstr ""
+
+#: src/admin/admin_module.php:717
+msgid "Add seasonal pricing to your rentals and bookings so the same product can use different rates during selected date periods."
+msgstr ""
+
+#: src/admin/admin_definitions.php:135 src/admin/admin_definitions.php:195
+msgid "Add-ons"
+msgstr ""
+
+#: src/admin/admin_definitions.php:115
+msgid "Advanced"
+msgstr ""
+
+#: src/admin/product_booking_module.php:554
+msgid "Advanced booking pricing remains a future upgrade surface in Lite. The current flow keeps WooCommerce base price and multiplies it later by booking units."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:770
+msgid "All availability cache entries were invalidated."
+msgstr ""
+
+#: src/admin/admin_module.php:544
+msgid "Allow customers to choose more than one item for booking products on the product page."
+msgstr ""
+
+#: src/admin/admin_module.php:469
+msgid "Allows a single date or an inclusive range. Example: 2026-05-10 to 2026-05-10 counts as 1 day."
+msgstr ""
+
+#: src/admin/admin_module.php:718
+msgid "Annual license"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Apr"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "April"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Aug"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "August"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:137
+msgid "Availability could not be loaded. Please reload the page and try again."
+msgstr ""
+
+#: src/api/availability_rest_controller.php:101
+msgid "Availability could not be resolved."
+msgstr ""
+
+#: src/services/booking_request_validator.php:80
+msgid "Availability could not be verified for the selected dates."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:709 src/frontend/frontend_booking_module.php:140
+msgid "Available"
+msgstr ""
+
+#: src/admin/admin_module.php:695
+msgid "Available add-ons"
+msgstr ""
+
+#: src/admin/admin_definitions.php:145 src/admin/admin_module.php:464
+msgid "Billing mode"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:591
+msgid "Billing mode: %s"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:772
+msgid "Blackouts were saved and related cache was invalidated."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:711
+msgid "Blocked"
+msgstr ""
+
+#: src/admin/admin_definitions.php:155 src/admin/admin_module.php:491
+msgid "Blocked order statuses"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:173
+msgid "Booking dates"
+msgstr ""
+
+#: src/services/booking_request_validator.php:49
+msgid "Booking dates must use the YYYY-MM-DD format."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:595
+msgid "Booking entries shown this month: %d"
+msgstr ""
+
+#: src/services/booking_request_validator.php:45
+msgid "Booking is not enabled for this product."
+msgstr ""
+
+#: src/admin/product_booking_module.php:267 src/admin/product_booking_module.php:276
+msgid "Booking simple"
+msgstr ""
+
+#: src/admin/product_booking_module.php:271 src/admin/product_booking_module.php:280
+msgid "Booking variable"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:619
+msgid "Bookings"
+msgstr ""
+
+#: src/admin/admin_definitions.php:175
+msgid "Calendar"
+msgstr ""
+
+#: src/admin/admin_definitions.php:43 src/admin/admin_definitions.php:44 src/admin/calendar_bookings_module.php:234
+msgid "Calendar / Bookings"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:331 src/admin/calendar_bookings_module.php:343 src/admin/calendar_bookings_module.php:712
+msgid "Capacity override"
+msgstr ""
+
+#: src/admin/product_booking_module.php:633 src/admin/product_booking_module.php:850
+msgid "Capacity per day"
+msgstr ""
+
+#: src/admin/admin_module.php:465
+msgid "Choose how selected dates are interpreted across the site."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:138
+msgid "Choose the booking date or date range before adding the product to the cart."
+msgstr ""
+
+#: src/admin/admin_module.php:513
 msgid "Choose what should happen when DevAgent WBR is deleted from the Plugins screen. This setting is not applied on deactivation."
 msgstr ""
 
-#: src/admin/admin_module.php
-msgid "Do not delete plugin data"
+#: src/frontend/frontend_booking_module.php:174
+msgid "Choose your booking dates directly on the calendar. Unavailable dates are disabled automatically."
 msgstr ""
 
-#: src/admin/admin_module.php
-msgid "Recommended. Settings, product booking rules and calendar rules are kept if you reinstall the plugin later."
+#: src/frontend/frontend_booking_module.php:162
+msgid "Clear"
 msgstr ""
 
-#: src/admin/admin_module.php
+#: src/admin/calendar_bookings_module.php:691
+msgid "Clear override"
+msgstr ""
+
+#: src/admin/admin_module.php:536
+msgid "Configure availability messages and quantity selection on booking product pages."
+msgstr ""
+
+#: src/admin/admin_module.php:370
+msgid "Configure the global booking behavior and extension settings available for this installation."
+msgstr ""
+
+#: src/admin/product_booking_module.php:547
+msgid "Configure the Lite booking behavior for this booking product. These values are used by the frontend picker and the public availability endpoint."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:329 src/admin/calendar_bookings_module.php:615
+msgid "Date"
+msgstr ""
+
+#: src/admin/admin_definitions.php:160
+msgid "Datepicker"
+msgstr ""
+
+#: src/admin/admin_module.php:535
+msgid "Datepicker and frontend labels"
+msgstr ""
+
+#: src/api/availability_rest_controller.php:71
+msgid "Dates must use the YYYY-MM-DD format."
+msgstr ""
+
+#: src/admin/admin_module.php:469
+msgid "Day"
+msgstr ""
+
+#: src/admin/admin_definitions.php:185 src/admin/calendar_bookings_module.php:620
+msgid "Day rules"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:149
+msgid "days"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Dec"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "December"
+msgstr ""
+
+#: src/admin/admin_module.php:483
+msgid "Default minimum units"
+msgstr ""
+
+#: src/admin/admin_definitions.php:150 src/admin/admin_module.php:479
+msgid "Defaults"
+msgstr ""
+
+#: src/admin/admin_module.php:521
 msgid "Delete DevAgent WBR plugin data"
 msgstr ""
 
-#: src/admin/admin_module.php
+#: src/admin/admin_definitions.php:21 src/admin/admin_definitions.php:22 src/admin/admin_module.php:173 src/admin/admin_module.php:174 src/admin/admin_module.php:222 src/admin/admin_module.php:223 src/admin/admin_module.php:348
+msgid "DevAgent WBR"
+msgstr ""
+
+#: src/admin/product_booking_module.php:546 src/admin/product_booking_module.php:627
+msgid "DevAgent WBR booking settings"
+msgstr ""
+
+#: src/admin/product_booking_module.php:569
+msgid "DevAgent WBR booking variations"
+msgstr ""
+
+#: src/plugin_bootstrap.php:71
+msgid "DevAgent WBR detected compatibility issues."
+msgstr ""
+
+#: src/admin/admin_definitions.php:140
+msgid "DevAgent WBR Pro"
+msgstr ""
+
+#: src/support/compatibility.php:83
+msgid "DevAgent WBR requires PHP %1$s or newer. Current version: %2$s."
+msgstr ""
+
+#: src/support/compatibility.php:91
+msgid "DevAgent WBR requires WooCommerce %1$s or newer to be installed and active."
+msgstr ""
+
+#: src/support/compatibility.php:95
+msgid "DevAgent WBR requires WooCommerce %1$s or newer. Current version: %2$s."
+msgstr ""
+
+#: src/support/compatibility.php:87
+msgid "DevAgent WBR requires WordPress %1$s or newer. Current version: %2$s."
+msgstr ""
+
+#: src/admin/admin_module.php:369
+msgid "DevAgent WBR Settings"
+msgstr ""
+
+#: src/admin/admin_module.php:715
+msgid "DevAgent WBR — Dynamic Pricing"
+msgstr ""
+
+#: devagent-wbr-rentals-bookings.php:3
+msgid "DevAgent WBR — Rentals and Bookings for WooCommerce"
+msgstr ""
+
+#: src/admin/admin_module.php:540
+msgid "Display the remaining quantity message on the frontend when it applies."
+msgstr ""
+
+#: src/admin/admin_module.php:517
+msgid "Do not delete plugin data"
+msgstr ""
+
+#: src/admin/admin_module.php:702
+msgid "Documentation"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:593
+msgid "Effective daily capacity: %d"
+msgstr ""
+
+#: src/services/booking_meta_formatter.php:54
+msgid "End date"
+msgstr ""
+
+#: src/admin/admin_module.php:674
+msgid "Error"
+msgstr ""
+
+#: src/admin/admin_module.php:550
+msgid "Example: item, unit, bike, room."
+msgstr ""
+
+#: src/admin/admin_module.php:555
+msgid "Example: items, units, bikes, rooms."
+msgstr ""
+
+#: src/admin/admin_module.php:696
+msgid "Extend DevAgent WBR with optional add-ons designed for specific rental and booking needs."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Feb"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "February"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:484
+msgid "Filter calendar"
+msgstr ""
+
+#: src/admin/admin_definitions.php:170
+msgid "Filters"
+msgstr ""
+
+#: src/admin/product_booking_module.php:570
+msgid "For Booking variable products, booking options are configured inside each variation. The General tab does not contain shared booking options."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:475
+msgid "For booking variable products, choose the product variation directly from this list."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:151
+msgid "For night bookings, choose a check-in date before the check-out date."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:158
+msgid "FR"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:157
+msgid "Fri"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:156
+msgid "Friday"
+msgstr ""
+
+#: src/admin/admin_definitions.php:85
+msgid "Frontend"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:342 src/admin/calendar_bookings_module.php:687
+msgid "Full block"
+msgstr ""
+
+#: src/admin/admin_definitions.php:71
+msgid "General"
+msgstr ""
+
+#: src/admin/admin_module.php:672
+msgid "Inactive"
+msgstr ""
+
+#: src/admin/admin_module.php:673
+msgid "Incompatible"
+msgstr ""
+
+#: src/admin/admin_module.php:638
+msgid "Installed add-ons"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:600
+msgid "Invalidate all availability cache"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:599
+msgid "Invalidate selected cache"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Jan"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "January"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Jul"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "July"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Jun"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "June"
+msgstr ""
+
+#. translators: %s: add-on name.
+#: src/admin/admin_module.php:738
+msgid "Learn more about %s"
+msgstr ""
+
+#: src/admin/admin_definitions.php:180 src/admin/calendar_bookings_module.php:257
+msgid "Legend"
+msgstr ""
+
+#: src/admin/admin_definitions.php:99
+msgid "Licenses"
+msgstr ""
+
+#: devagent-wbr-rentals-bookings.php:5
+msgid "Lightweight and extensible rentals and bookings for WooCommerce."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:710 src/frontend/frontend_booking_module.php:141
+msgid "Limited"
+msgstr ""
+
+#: src/admin/admin_definitions.php:129
+msgid "List"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:136
+msgid "Loading availability..."
+msgstr ""
+
+#: src/admin/admin_definitions.php:301 src/admin/admin_module.php:623
+msgid "Logging is available in a premium extension."
+msgstr ""
+
+#: src/admin/admin_definitions.php:52 src/admin/admin_definitions.php:53 src/admin/admin_module.php:621
+msgid "Logs"
+msgstr ""
+
+#: src/admin/admin_module.php:622
+msgid "Logs are not functional in DevAgent WBR."
+msgstr ""
+
+#: src/admin/admin_definitions.php:190
+msgid "Logs placeholder"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:145 src/frontend/frontend_booking_module.php:213
+msgid "Make a reservation"
+msgstr ""
+
+#: src/admin/admin_module.php:699
+msgid "Manage"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Mar"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "March"
+msgstr ""
+
+#: src/admin/product_booking_module.php:633 src/admin/product_booking_module.php:856
+msgid "Maximum number of units available for the same occupied day. If this value is reduced below bookings already confirmed for some dates, existing bookings are kept. The new capacity only affects future availability checks."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159 src/frontend/frontend_booking_module.php:160
+msgid "May"
+msgstr ""
+
+#: src/admin/admin_module.php:485 src/admin/product_booking_module.php:634 src/admin/product_booking_module.php:869
+msgid "Minimum number of days or nights required for a valid booking."
+msgstr ""
+
+#: src/admin/product_booking_module.php:634 src/admin/product_booking_module.php:863
+msgid "Minimum units"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:158
+msgid "MO"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:330
+msgid "Mode"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:157
+msgid "Mon"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:156
+msgid "Monday"
+msgstr ""
+
+#: src/admin/admin_definitions.php:124 src/admin/calendar_bookings_module.php:479
+msgid "Month"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:242
+msgid "Month view"
+msgstr ""
+
+#: src/admin/admin_module.php:473
+msgid "Night"
+msgstr ""
+
+#: src/services/booking_request_validator.php:229
+msgid "Night bookings require a check-in date before the check-out date."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:150
+msgid "nights"
+msgstr ""
+
+#: src/admin/admin_module.php:642
+msgid "No DevAgent WBR add-ons have declared an extension manifest."
+msgstr ""
+
+#: src/admin/admin_module.php:360
+msgid "No settings tabs are available."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Nov"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "November"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:669
+msgid "occupied"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Oct"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "October"
+msgstr ""
+
+#: src/services/booking_request_validator.php:251
+msgid "One or more selected dates are blocked."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:661
+msgid "Order #%1$d · Qty %2$d · %3$s → %4$s"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:696
+msgid "Override capacity: %d"
+msgstr ""
+
+#: src/services/booking_request_validator.php:243
+msgid "Past dates cannot be booked."
+msgstr ""
+
+#: src/admin/admin_module.php:500
+msgid "Payment received and the order is actively being handled."
+msgstr ""
+
+#: src/admin/product_booking_module.php:485
+msgid "Please choose product options before adding %s to the cart."
+msgstr ""
+
+#: src/admin/admin_module.php:553
+msgid "Plural label"
+msgstr ""
+
+#: src/admin/admin_module.php:716
+msgid "Premium add-on"
+msgstr ""
+
+#: src/admin/product_booking_module.php:553
+msgid "Pricing"
+msgstr ""
+
+#: src/admin/product_booking_module.php:638
+msgid "Pricing panel placeholder: advanced pricing is not part of Lite yet."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:462
+msgid "Product"
+msgstr ""
+
+#: src/api/availability_rest_controller.php:79
+msgid "range_end must be on or after range_start."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:618
+msgid "Reasons"
+msgstr ""
+
+#: src/admin/admin_module.php:517
+msgid "Recommended. Settings, product booking rules and calendar rules are kept if you reinstall the plugin later."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:617
+msgid "Remaining"
+msgstr ""
+
+#: src/admin/admin_definitions.php:165 src/frontend/frontend_booking_module.php:143
+msgid "Remaining availability"
+msgstr ""
+
+#: src/admin/admin_module.php:521
 msgid "Removes DevAgent WBR settings, cache data and product-level booking rules. WooCommerce orders, sales data and order item booking details are preserved."
 msgstr ""
 
-#: src/support/compatibility.php
-msgid "DevAgent WBR requires WooCommerce %1$s or newer to be installed and active."
+#: src/admin/admin_module.php:473
+msgid "Requires check-in before check-out. Example: 2026-05-10 to 2026-05-11 counts as 1 night and the checkout day stays free."
+msgstr ""
+
+#: src/admin/admin_module.php:684
+msgid "Requires DevAgent WBR:"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:235
+msgid "Review availability derived from real bookings, inspect occupied days and manage blackouts without editing JSON manually."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:158
+msgid "SA"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:157
+msgid "Sat"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:156
+msgid "Saturday"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:733
+msgid "Save blackouts"
+msgstr ""
+
+#: src/admin/admin_module.php:436
+msgid "Save changes"
+msgstr ""
+
+#: src/admin/admin_definitions.php:78 src/admin/admin_definitions.php:92
+msgid "Save settings"
+msgstr ""
+
+#: src/admin/admin_module.php:624
+msgid "See upgrade options"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:464
+msgid "Select a booking product"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:723
+msgid "Select a product first to edit blackouts."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:245
+msgid "Select a product to load the calendar."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:135
+msgid "Select a variation before choosing booking dates."
+msgstr ""
+
+#: src/admin/admin_module.php:492
+msgid "Select which WooCommerce order statuses should reduce availability. Completed is enabled by default so confirmed bookings remain blocked after fulfillment."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:139
+msgid "Selected booking:"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:580
+msgid "Selected product"
+msgstr ""
+
+#: src/services/booking_request_validator.php:93
+msgid "Selected quantity exceeds the remaining availability for the selected dates. Available: %d."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:153
+msgid "Selected quantity exceeds the remaining availability for the selected dates. Available: %s."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:588
+msgid "Selection"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:160
+msgid "Sep"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:159
+msgid "September"
+msgstr ""
+
+#: src/admin/admin_definitions.php:26 src/admin/admin_definitions.php:27 src/admin/admin_definitions.php:34 src/admin/admin_definitions.php:35 src/admin/admin_module.php:188 src/admin/admin_module.php:189
+msgid "Settings"
+msgstr ""
+
+#: src/admin/admin_module.php:312
+msgid "Settings saved."
+msgstr ""
+
+#: src/admin/admin_module.php:374
+msgid "Settings tabs"
+msgstr ""
+
+#: src/admin/admin_module.php:543
+msgid "Show quantity selector"
+msgstr ""
+
+#: src/admin/admin_module.php:539
+msgid "Show remaining availability"
+msgstr ""
+
+#: src/admin/admin_module.php:548
+msgid "Singular label"
+msgstr ""
+
+#: src/services/booking_meta_formatter.php:49
+msgid "Start date"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:616
+msgid "Status"
+msgstr ""
+
+#: src/admin/admin_module.php:680
+msgid "Status:"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:158
+msgid "SU"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:157
+msgid "Sun"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:156
+msgid "Sunday"
+msgstr ""
+
+#: src/admin/admin_module.php:705
+msgid "Support"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:158
+msgid "TH"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:774
+msgid "The blackout target was not valid."
+msgstr ""
+
+#: src/admin/admin_module.php:504
+msgid "The booking remains blocked as a finished, confirmed reservation."
+msgstr ""
+
+#: src/infrastructure/woocommerce/booking_purchase_flow_module.php:61
+msgid "The booking request could not be verified. Please refresh the page and try again."
+msgstr ""
+
+#: src/admin/admin_module.php:502
+msgid "The booking should stay blocked while payment or manual confirmation is pending."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:61
+msgid "The calendar action could not be verified."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:247
+msgid "The calendar data could not be loaded."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:709
+msgid "The day can still accept the requested quantity."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:710
+msgid "The day is partially occupied but still has remaining capacity."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:711
+msgid "The day is unavailable because of past date, blackout or insufficient capacity."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:773
+msgid "The day rule was saved and related availability cache was invalidated."
+msgstr ""
+
+#: src/services/booking_request_validator.php:232
+msgid "The end date must be the same as or later than the start date."
+msgstr ""
+
+#: src/admin/admin_definitions.php:311 src/admin/calendar_bookings_module.php:251
+msgid "The list calendar view can be provided by add-ons."
+msgstr ""
+
+#: src/services/booking_request_validator.php:262
+msgid "The selected booking dates are not available."
+msgstr ""
+
+#: src/admin/product_booking_module.php:495
+msgid "The selected booking variation is not valid."
+msgstr ""
+
+#: src/services/booking_request_validator.php:259
+msgid "The selected dates are blocked by an availability rule."
+msgstr ""
+
+#: src/services/booking_request_validator.php:255
+msgid "The selected dates are no longer available in the requested quantity."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:771
+msgid "The selected product availability cache was invalidated."
+msgstr ""
+
+#: src/services/booking_request_validator.php:41
+msgid "The selected product could not be loaded."
+msgstr ""
+
+#: src/services/booking_request_validator.php:247
+msgid "The selected range is shorter than the minimum booking length."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:144 src/frontend/frontend_booking_module.php:178
+msgid "The text below each date shows the remaining availability for this product."
+msgstr ""
+
+#: src/admin/product_booking_module.php:628
+msgid "These values apply to this booking variation. Leave numeric fields empty to inherit from the parent product or use global defaults where applicable."
+msgstr ""
+
+#: src/admin/admin_module.php:480
+msgid "These values are used as the default booking rules for products and variations."
+msgstr ""
+
+#: src/admin/admin_module.php:348
+msgid "This admin page is not available yet."
+msgstr ""
+
+#: src/services/booking_request_validator.php:65
+msgid "This booking requires at least %d units."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:157
+msgid "Thu"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:156
+msgid "Thursday"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:146
+msgid "to"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:161
+msgid "Today"
+msgstr ""
+
+#: src/api/availability_rest_controller.php:49
+msgid "Too many requests. Please try again in a moment."
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:158
+msgid "TU"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:157
+msgid "Tue"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:156
+msgid "Tuesday"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:142
+msgid "Unavailable"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:687
+msgid "Unblock"
+msgstr ""
+
+#: src/admin/admin_module.php:512
+msgid "Uninstall behavior"
+msgstr ""
+
+#: src/admin/admin_module.php:919
+msgid "unit"
+msgstr ""
+
+#: src/admin/admin_module.php:920
+msgid "units"
+msgstr ""
+
+#: src/services/booking_meta_formatter.php:59
+msgid "Units"
+msgstr ""
+
+#: src/admin/admin_definitions.php:61 src/admin/admin_definitions.php:62 src/admin/admin_module.php:635
+msgid "Upgrade / Add-ons"
+msgstr ""
+
+#: src/admin/admin_definitions.php:200
+msgid "Upgrade placeholder"
+msgstr ""
+
+#: src/admin/admin_definitions.php:306
+msgid "Upgrade surfaces are extension-ready."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:346
+msgid "Use 0 to fully close the date while keeping the rule explicit as a capacity override."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:525
+msgid "Variation %d"
+msgstr ""
+
+#: src/admin/admin_module.php:679
+msgid "Version:"
+msgstr ""
+
+#: src/admin/admin_module.php:719
+msgid "View add-on and buy license"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:158
+msgid "WE"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:157
+msgid "Wed"
+msgstr ""
+
+#: src/frontend/frontend_booking_module.php:156
+msgid "Wednesday"
+msgstr ""
+
+#: src/admin/admin_module.php:545
+msgid "When disabled, booking products are treated as one item per cart line."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:69
+msgid "You do not have permission to invalidate cache."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:81
+msgid "You do not have permission to invalidate product cache."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:99
+msgid "You do not have permission to manage blackouts."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:126
+msgid "You do not have permission to manage day rules."
+msgstr ""
+
+#: src/admin/admin_module.php:355
+msgid "You do not have permission to manage these settings."
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:57
+msgid "You do not have permission to manage this calendar."
+msgstr ""
+
+#: src/admin/admin_module.php:767
+msgid "You do not have permission to open this settings tab."
+msgstr ""
+
+#: src/admin/admin_module.php:614 src/admin/admin_module.php:631 src/admin/calendar_bookings_module.php:220
+msgid "You do not have permission to view this page."
+msgstr ""
+
+#: src/infrastructure/woocommerce/booking_purchase_flow_module.php:281
+msgid "Your booking could not be confirmed at checkout: %s"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:688
+msgid "− Capacity"
 msgstr ""

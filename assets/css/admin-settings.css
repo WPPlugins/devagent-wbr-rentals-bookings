@@ -1,7 +1,182 @@
-.devawbrentbk-settings-panel {
-    display: none;
+.devawbrentbk-settings-wrap .nav-tab-wrapper {
+    margin-bottom: 24px;
 }
 
-.devawbrentbk-settings-panel.is-active {
-    display: block;
+.devawbrentbk-settings-panel {
+    max-width: 960px;
+}
+
+.devawbrentbk-installed-addons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.devawbrentbk-installed-addons .card {
+    margin: 0;
+    max-width: none;
+}
+
+.devawbrentbk-available-addons-section {
+    margin-top: 32px;
+}
+
+.devawbrentbk-available-addons-section > .description {
+    margin: -4px 0 16px;
+    max-width: 760px;
+}
+
+.devawbrentbk-available-addons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 560px));
+    gap: 18px;
+}
+
+.devawbrentbk-available-addon-card {
+    position: relative;
+    display: flex;
+    gap: 18px;
+    min-height: 190px;
+    padding: 24px;
+    overflow: hidden;
+    border: 1px solid #8c8f94;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ffffff 0%, #f0f6fc 58%, #e5f5ff 100%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    color: #1d2327;
+    text-decoration: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.devawbrentbk-available-addon-card::after {
+    position: absolute;
+    right: -45px;
+    bottom: -70px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: rgba(34, 113, 177, 0.10);
+    content: "";
+}
+
+.devawbrentbk-available-addon-card:hover,
+.devawbrentbk-available-addon-card:focus {
+    border-color: #2271b1;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+    color: #1d2327;
+    transform: translateY(-2px);
+}
+
+.devawbrentbk-available-addon-card:focus {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+}
+
+.devawbrentbk-available-addon-card__icon {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #2271b1;
+    color: #ffffff;
+    font-size: 32px;
+    line-height: 54px;
+    text-align: center;
+}
+
+.devawbrentbk-available-addon-card__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.devawbrentbk-available-addon-card__badge {
+    align-self: flex-start;
+    margin-bottom: 10px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #d63638;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.devawbrentbk-available-addon-card__title {
+    margin-bottom: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.devawbrentbk-available-addon-card__description {
+    max-width: 620px;
+    color: #50575e;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.devawbrentbk-available-addon-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.devawbrentbk-available-addon-card__license {
+    color: #50575e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.devawbrentbk-available-addon-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: #2271b1;
+    color: #ffffff;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.devawbrentbk-available-addon-card__cta .dashicons {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+}
+
+.devawbrentbk-available-addon-card:hover .devawbrentbk-available-addon-card__cta,
+.devawbrentbk-available-addon-card:focus .devawbrentbk-available-addon-card__cta {
+    background: #135e96;
+}
+
+@media screen and (max-width: 600px) {
+    .devawbrentbk-available-addons {
+        grid-template-columns: 1fr;
+    }
+
+    .devawbrentbk-available-addon-card {
+        flex-direction: column;
+        min-height: 0;
+        padding: 20px;
+    }
+
+    .devawbrentbk-available-addon-card__footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }

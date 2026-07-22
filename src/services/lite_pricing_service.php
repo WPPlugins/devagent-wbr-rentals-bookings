@@ -21,7 +21,10 @@ final class LitePricingService implements PricingServiceInterface
         $calculated = $base_price * $units;
 
         $filtered = apply_filters('devawbrentbk_pricing_calculate', $calculated, $base_price, $units, $context);
+        $calculated = max(0.0, (float) $filtered);
 
-        return max(0.0, (float) $filtered);
+        do_action('devawbrentbk_pricing_calculated', $calculated, $base_price, $units, $context);
+
+        return $calculated;
     }
 }

@@ -553,6 +553,15 @@ final class ProductBookingModule
             echo '<p><strong>' . esc_html__('Pricing', 'devagent-wbr-rentals-bookings') . '</strong><br />';
             echo '<span>' . esc_html__('Advanced booking pricing remains a future upgrade surface in Lite. The current flow keeps WooCommerce base price and multiplies it later by booking units.', 'devagent-wbr-rentals-bookings') . '</span></p>';
         }
+
+        $booking_product = $product_object instanceof \WC_Product ? $product_object : wc_get_product($post->ID);
+        do_action(
+            'devawbrentbk_product_booking_panel_after',
+            $post->ID,
+            $product_type,
+            $booking_product instanceof \WC_Product ? $booking_product : null
+        );
+
         echo '</div>';
         echo '</div>';
 
@@ -585,6 +594,8 @@ final class ProductBookingModule
             $this->persistProductTypeTerm($product_id, 'devawbrentbk_booking_simple');
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- saveSharedBookingFields() reads and sanitizes only known DevAgent WBR fields.
             $this->saveSharedBookingFields($product_id, wp_unslash($_POST), false);
+            $product = wc_get_product($product_id);
+            do_action('devawbrentbk_product_booking_saved', $product_id, $product instanceof \WC_Product ? $product : null);
             return;
         }
 
@@ -593,6 +604,8 @@ final class ProductBookingModule
             update_post_meta($product_id, '_devawbrentbk_booking_product_type', 'devawbrentbk_booking_variable');
             $this->persistProductTypeTerm($product_id, 'devawbrentbk_booking_variable');
             $this->clearParentOnlyBookingFields($product_id);
+            $product = wc_get_product($product_id);
+            do_action('devawbrentbk_product_booking_saved', $product_id, $product instanceof \WC_Product ? $product : null);
             return;
         }
 
@@ -602,8 +615,6 @@ final class ProductBookingModule
 
     public function renderVariationFields(int $loop, array $variation_data, \WP_Post $variation): void
     {
-        unset($variation_data);
-
         if (! current_user_can((string) ($this->admin_module->capabilities()['product_edit']['panels'] ?? 'edit_products'), $variation->ID)) {
             return;
         }
@@ -627,6 +638,13 @@ final class ProductBookingModule
             echo '<p class="description">' . esc_html__('Pricing panel placeholder: advanced pricing is not part of Lite yet.', 'devagent-wbr-rentals-bookings') . '</p>';
             echo '</div>';
         }
+
+        do_action(
+            'devawbrentbk_variation_booking_panel_after',
+            $loop,
+            $variation_data,
+            $variation
+        );
     }
 
     public function saveVariationFields(int $variation_id, int $loop): void
@@ -656,6 +674,13 @@ final class ProductBookingModule
                 '_devawbrentbk_min_units' => isset($_POST['_devawbrentbk_min_units'][$loop]) ? wp_unslash($_POST['_devawbrentbk_min_units'][$loop]) : '',
             ];
             $this->saveSharedBookingFields($variation_id, $payload, true);
+            $variation = wc_get_product($variation_id);
+            do_action(
+                'devawbrentbk_variation_booking_saved',
+                $variation_id,
+                $loop,
+                $variation instanceof \WC_Product_Variation ? $variation : null
+            );
             return;
         }
 

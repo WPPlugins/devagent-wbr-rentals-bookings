@@ -15,7 +15,10 @@ use Devawbrentbk\RentalsBookings\Contracts\AvailabilityDomainContract;
 use Devawbrentbk\RentalsBookings\Contracts\AvailabilityServiceInterface;
 use Devawbrentbk\RentalsBookings\Contracts\BookingMetaContract;
 use Devawbrentbk\RentalsBookings\Contracts\BookingRepositoryInterface;
+use Devawbrentbk\RentalsBookings\Contracts\ExtensionContract;
+use Devawbrentbk\RentalsBookings\Contracts\FrontendExtensionContract;
 use Devawbrentbk\RentalsBookings\Contracts\PersistenceBoundariesContract;
+use Devawbrentbk\RentalsBookings\Contracts\PricingExtensionContract;
 use Devawbrentbk\RentalsBookings\Contracts\PricingServiceInterface;
 use Devawbrentbk\RentalsBookings\Domain\EffectiveAvailabilitySettingsResolver;
 use Devawbrentbk\RentalsBookings\Extensions\Extensions;
@@ -139,6 +142,9 @@ final class Plugin
         $container->set('contracts.availability_domain', AvailabilityDomainContract::definition());
         $container->set('contracts.booking_meta', BookingMetaContract::definition());
         $container->set('contracts.persistence_boundaries', PersistenceBoundariesContract::definition());
+        $container->set('contracts.extension', ExtensionContract::definition());
+        $container->set('contracts.frontend_extension', FrontendExtensionContract::definition());
+        $container->set('contracts.pricing_extension', PricingExtensionContract::definition());
         $container->set('extensions.registry', static fn (): array => Extensions::all());
         $container->set('admin.registry', static fn (): AdminRegistry => new AdminRegistry());
         $container->set(

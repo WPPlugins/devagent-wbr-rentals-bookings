@@ -114,7 +114,16 @@ final class BookingPurchaseFlowModule
         $cartItemData['devawbrentbk_booking_hash'] = md5(wp_json_encode($payload) ?: '');
         $cartItemData['devawbrentbk_booking_base_price'] = $this->resolveBasePrice($productId, $variationId);
 
-        return $cartItemData;
+        $filteredCartItemData = apply_filters(
+            'devawbrentbk_booking_cart_item_data',
+            $cartItemData,
+            $payload,
+            $productId,
+            $variationId,
+            $quantity
+        );
+
+        return is_array($filteredCartItemData) ? $filteredCartItemData : $cartItemData;
     }
 
     /**
@@ -124,8 +133,6 @@ final class BookingPurchaseFlowModule
      */
     public function restoreCartItemFromSession(array $cartItem, array $sessionValues, string $cartItemKey): array
     {
-        unset($cartItemKey);
-
         if (isset($sessionValues['devawbrentbk_booking']) && is_array($sessionValues['devawbrentbk_booking'])) {
             $cartItem['devawbrentbk_booking'] = $sessionValues['devawbrentbk_booking'];
         }
@@ -142,7 +149,14 @@ final class BookingPurchaseFlowModule
             $cartItem['devawbrentbk_booking_base_price'] = (float) $sessionValues['devawbrentbk_booking_base_price'];
         }
 
-        return $cartItem;
+        $filteredCartItem = apply_filters(
+            'devawbrentbk_booking_cart_item_from_session',
+            $cartItem,
+            $sessionValues,
+            $cartItemKey
+        );
+
+        return is_array($filteredCartItem) ? $filteredCartItem : $cartItem;
     }
 
     public function applyBookingPrices(\WC_Cart $cart): void
@@ -177,6 +191,7 @@ final class BookingPurchaseFlowModule
                 'variation_id' => isset($cartItem['variation_id']) ? absint($cartItem['variation_id']) : 0,
                 'booking_payload' => $payload,
                 'cart_item' => $cartItem,
+                'quantity' => isset($cartItem['quantity']) ? max(1, absint($cartItem['quantity'])) : 1,
             ]);
 
             $product->set_price(wc_format_decimal($calculated));
@@ -209,8 +224,6 @@ final class BookingPurchaseFlowModule
      */
     public function persistOrderItemMeta(\WC_Order_Item_Product $item, string $cartItemKey, array $values, \WC_Order $order): void
     {
-        unset($cartItemKey, $order);
-
         if (! isset($values['devawbrentbk_booking']) || ! is_array($values['devawbrentbk_booking'])) {
             return;
         }
@@ -225,6 +238,15 @@ final class BookingPurchaseFlowModule
                 $item->add_meta_data($metaKey, $payload[$metaKey], true);
             }
         }
+
+        do_action(
+            'devawbrentbk_booking_order_item_created',
+            $item,
+            $cartItemKey,
+            $values,
+            $order,
+            $payload
+        );
     }
 
     public function revalidateCheckout(): void

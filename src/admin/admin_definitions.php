@@ -67,18 +67,56 @@ final class AdminDefinitions
 
         $registry->add('tabs', 'devawbrentbk.settings.tabs.general', [
             'page_id' => 'devawbrentbk.settings.page',
-            'label'   => __('General', 'devagent-wbr-rentals-bookings'),
+            'slug' => 'general',
+            'label' => __('General', 'devagent-wbr-rentals-bookings'),
+            'priority' => 10,
+            'capability' => $capabilities['pages']['settings'],
+            'render_mode' => 'core',
+            'form' => [
+                'enabled' => true,
+                'option_group' => 'devawbrentbk_settings_group',
+                'submit_label' => __('Save settings', 'devagent-wbr-rentals-bookings'),
+            ],
         ]);
 
         $registry->add('tabs', 'devawbrentbk.settings.tabs.frontend', [
             'page_id' => 'devawbrentbk.settings.page',
-            'label'   => __('Frontend', 'devagent-wbr-rentals-bookings'),
+            'slug' => 'frontend',
+            'label' => __('Frontend', 'devagent-wbr-rentals-bookings'),
+            'priority' => 20,
+            'capability' => $capabilities['pages']['settings'],
+            'render_mode' => 'core',
+            'form' => [
+                'enabled' => true,
+                'option_group' => 'devawbrentbk_settings_group',
+                'submit_label' => __('Save settings', 'devagent-wbr-rentals-bookings'),
+            ],
+        ]);
+
+        $registry->add('tabs', 'devawbrentbk.settings.tabs.licenses', [
+            'page_id' => 'devawbrentbk.settings.page',
+            'slug' => 'licenses',
+            'label' => __('Licenses', 'devagent-wbr-rentals-bookings'),
+            'priority' => 100,
+            'capability' => $capabilities['pages']['settings'],
+            'visible' => false,
+            'auto_visible_when_contributed' => true,
+            'render_mode' => 'blocks',
+            'form' => [
+                'enabled' => false,
+                'option_group' => '',
+                'submit_label' => '',
+            ],
         ]);
 
         $registry->add('tabs', 'devawbrentbk.settings.tabs.advanced', [
             'page_id' => 'devawbrentbk.settings.page',
-            'label'   => __('Advanced', 'devagent-wbr-rentals-bookings'),
+            'slug' => 'advanced',
+            'label' => __('Advanced', 'devagent-wbr-rentals-bookings'),
+            'priority' => 90,
+            'capability' => $capabilities['pages']['settings'],
             'visible' => false,
+            'render_mode' => 'blocks',
         ]);
 
         $registry->add('tabs', 'devawbrentbk.calendar.tabs.month', [
@@ -225,13 +263,52 @@ final class AdminDefinitions
         ]);
 
         $registry->add('admin_assets', 'devawbrentbk.admin_assets.core', [
-            'scope' => 'global',
+            'priority' => 5,
+            'visible' => true,
+            'enabled' => true,
         ]);
         $registry->add('admin_assets', 'devawbrentbk.admin_assets.settings', [
-            'scope' => 'devawbrentbk.settings.page',
+            'page_id' => 'devawbrentbk.settings.page',
+            'priority' => 10,
+            'visible' => true,
+            'enabled' => true,
+            'callback' => static function (): void {
+                wp_enqueue_style(
+                    'devawbrentbk-admin-settings',
+                    DEVAWBRENTBK_PLUGIN_URL . 'assets/css/admin-settings.css',
+                    [],
+                    DEVAWBRENTBK_VERSION
+                );
+
+                wp_enqueue_script(
+                    'devawbrentbk-admin-settings',
+                    DEVAWBRENTBK_PLUGIN_URL . 'assets/js/admin-settings.js',
+                    [],
+                    DEVAWBRENTBK_VERSION,
+                    true
+                );
+            },
         ]);
+        $registry->add('admin_assets', 'devawbrentbk.admin_assets.upgrade', [
+            'page_id' => 'devawbrentbk.upgrade.page',
+            'priority' => 10,
+            'visible' => true,
+            'enabled' => true,
+            'callback' => static function (): void {
+                wp_enqueue_style(
+                    'devawbrentbk-admin-settings',
+                    DEVAWBRENTBK_PLUGIN_URL . 'assets/css/admin-settings.css',
+                    [],
+                    DEVAWBRENTBK_VERSION
+                );
+            },
+        ]);
+
         $registry->add('admin_assets', 'devawbrentbk.admin_assets.calendar', [
-            'scope' => 'devawbrentbk.calendar.page',
+            'page_id' => 'devawbrentbk.calendar.page',
+            'priority' => 10,
+            'visible' => true,
+            'enabled' => true,
         ]);
         $registry->add('premium_placeholders', 'devawbrentbk.premium.logs', [
             'page_id'  => 'devawbrentbk.logs.page',

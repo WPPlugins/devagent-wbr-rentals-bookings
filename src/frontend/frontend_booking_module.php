@@ -185,6 +185,9 @@ final class FrontendBookingModule
         echo '<input type="hidden" name="devawbrentbk_start_date" class="devawbrentbk-hidden-start-date" value="" />';
         echo '<input type="hidden" name="devawbrentbk_end_date" class="devawbrentbk-hidden-end-date" value="" />';
         echo '<input type="hidden" name="devawbrentbk_variation_id" class="devawbrentbk-hidden-variation-id" value="" />';
+
+        do_action('devawbrentbk_frontend_booking_surface_after', $product_id, $requires_variation);
+
         echo '</div>';
     }
 

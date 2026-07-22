@@ -1,23 +1,25 @@
 === DevAgent WBR — Rentals and Bookings for WooCommerce ===
 Contributors: devagent
-Tags: woocommerce, bookings, rentals, availability, reservations
+Tags: woocommerce, booking, rental, woocommerce booking, rental booking
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
 WC tested up to: 10.9.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lightweight day and night bookings for WooCommerce products, with availability, capacity and calendar management.
+Turn WooCommerce products into full-day rentals and bookings with date-range availability, daily capacity and calendar management.
 
 == Description ==
 
-DevAgent WBR adds simple rental and booking workflows to WooCommerce without custom booking tables or heavy frameworks.
+DevAgent WBR is a WooCommerce rental and booking plugin for full-day and overnight reservations. Turn simple or variable products into bookable products with date-range availability, daily capacity, remaining availability and an admin booking calendar.
 
 The plugin is designed for stores that need full-day date range bookings, availability checks, capacity per day and clear frontend date selection.
+
+More information is available on the [DevAgent WBR website](https://devagent.es/devagent-wbr/).
 
 = Main features =
 
@@ -31,8 +33,15 @@ The plugin is designed for stores that need full-day date range bookings, availa
 * WooCommerce cart, checkout, order admin and email booking metadata.
 * HPOS-safe order access through WooCommerce APIs.
 * Translation-ready strings using the `devagent-wbr-rentals-bookings` text domain.
-* Extensible services, contracts and hooks for future add-ons.
+* Public extension contracts, hooks and registry surfaces for compatible add-ons.
 
+= Ideal for =
+
+* Bike and scooter rentals.
+* Tool and equipment rentals.
+* Event and party equipment.
+* Sports and outdoor equipment.
+* Any WooCommerce product rented by full days or nights.
 
 = Third-party assets =
 
@@ -94,10 +103,23 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 == Changelog ==
 
+= 1.1.0 =
+* Added operational, URL-based Settings tabs registered through the public admin registry.
+* Added callback and renderable-block support for extension Settings tabs.
+* Added a reserved Licenses tab that becomes visible when extensions contribute content.
+* Added normalized extension manifests and installed add-on cards on Upgrade / Add-ons.
+* Added an Available add-ons section featuring DevAgent WBR — Dynamic Pricing, automatically hidden when its extension manifest is active.
+* Added product, variation and frontend booking extension hooks.
+* Added the public `devawbrentbk_booking_selection_changed` JavaScript event.
+* Formalized pricing, frontend and extension contracts.
+* Added cart-item, session-restoration and order-item extension hooks.
+* Added scoped registry callbacks for admin assets.
+* Preserved all existing booking settings, product metadata, order metadata and booking behavior.
+
 = 1.0.0 =
 * Initial public release.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
-Initial public release of DevAgent WBR.
+= 1.1.0 =
+Adds stable extension contracts and add-on integration surfaces without requiring data migration or changing existing bookings.
