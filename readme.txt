@@ -7,7 +7,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
 WC tested up to: 10.9.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ More information is available on the [DevAgent WBR website](https://devagent.es/
 
 = Main features =
 
-* Booking simple and booking variable product types.
+* Simple booking and Variable booking product types.
 * Day mode and night mode.
 * Capacity per day with remaining availability display.
 * Calendar / Bookings admin screen based on WooCommerce orders.
@@ -61,8 +61,8 @@ DevAgent WBR includes Air Datepicker 3.6.0 locally under `vendor/air-datepicker/
 2. Activate the plugin from **Plugins**.
 3. Make sure WooCommerce is installed and active.
 4. Go to **DevAgent WBR > Settings** and review the global booking settings.
-5. Edit a WooCommerce product and select **Booking simple** or **Booking variable** as the product type.
-6. For booking variable products, configure booking capacity inside each variation.
+5. Edit a WooCommerce product and select **Simple booking** or **Variable booking** as the product type.
+6. For products using the **Variable booking** type, configure booking capacity inside each variation.
 7. Use **DevAgent WBR > Calendar / Bookings** to review availability and manage full-day blocks or capacity overrides.
 
 == Frequently Asked Questions ==
@@ -99,9 +99,17 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 1. Booking date picker on a WooCommerce product page.
 2. Calendar / Bookings admin availability view.
-3. Booking simple and booking variable product types.
+3. Simple booking and Variable booking product types.
 
 == Changelog ==
+
+= 1.1.1 =
+* Fixed frontend booking date summaries so month and date names use the current WordPress locale instead of the visitor's browser locale.
+* Audited the remaining booking date display paths to preserve WordPress-localized output in cart, checkout, orders, emails and the booking calendar.
+* Corrected the English product type labels to Simple booking and Variable booking while keeping them fully translatable.
+* Replaced outdated Lite pricing placeholders in simple products and variations with contextual guidance for DevAgent WBR — Dynamic Pricing and a permission-aware link to the plugin's Add-ons page.
+* Replaced the browser-localized native month field in Calendar / Bookings with a WordPress-localized month selector and year field.
+* Improved the Calendar / Bookings table with a non-wrapping date column and a light red background for blocked dates.
 
 = 1.1.0 =
 * Added operational, URL-based Settings tabs registered through the public admin registry.
@@ -120,6 +128,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fixes locale-aware booking dates and calendar month controls, corrects the booking product type labels, updates Dynamic Pricing guidance, and improves blocked-date visibility.
 
 = 1.1.0 =
 Adds stable extension contracts and add-on integration surfaces without requiring data migration or changing existing bookings.

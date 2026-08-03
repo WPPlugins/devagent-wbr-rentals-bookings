@@ -309,6 +309,14 @@ final class AdminDefinitions
             'priority' => 10,
             'visible' => true,
             'enabled' => true,
+            'callback' => static function (): void {
+                wp_enqueue_style(
+                    'devawbrentbk-admin-calendar',
+                    DEVAWBRENTBK_PLUGIN_URL . 'assets/css/admin-calendar.css',
+                    [],
+                    DEVAWBRENTBK_VERSION
+                );
+            },
         ]);
         $registry->add('premium_placeholders', 'devawbrentbk.premium.logs', [
             'page_id'  => 'devawbrentbk.logs.page',

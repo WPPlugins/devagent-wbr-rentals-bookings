@@ -66,7 +66,7 @@
         }
 
         try {
-            return parsed.toLocaleDateString(undefined, {
+            return parsed.toLocaleDateString(config.dateLocale || 'en-US', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric'

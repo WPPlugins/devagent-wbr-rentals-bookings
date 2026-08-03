@@ -358,7 +358,17 @@ final class CalendarBookingsModule
     private function readFilters(): array
     {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only admin filters.
-        $month = isset($_GET['month']) ? sanitize_text_field((string) wp_unslash($_GET['month'])) : wp_date('Y-m', null, wp_timezone());
+        $month = isset($_GET['month']) ? sanitize_text_field((string) wp_unslash($_GET['month'])) : '';
+
+        if ($month === '' && isset($_GET['month_number'], $_GET['month_year'])) {
+            $monthNumber = absint(wp_unslash($_GET['month_number']));
+            $monthYear = absint(wp_unslash($_GET['month_year']));
+
+            if ($monthNumber >= 1 && $monthNumber <= 12 && $monthYear >= 1000 && $monthYear <= 9999) {
+                $month = sprintf('%04d-%02d', $monthYear, $monthNumber);
+            }
+        }
+
         if (! preg_match('/^\d{4}-\d{2}$/', $month)) {
             $month = wp_date('Y-m', null, wp_timezone());
         }
@@ -444,6 +454,7 @@ final class CalendarBookingsModule
         $selectedProductId = (int) $filters['product_id'];
         $selectedVariationId = (int) $filters['variation_id'];
         $selectedMonth = (string) $filters['month'];
+        [$selectedYear, $selectedMonthNumber] = array_map('intval', explode('-', $selectedMonth));
         $selectedTarget = $selectedProductId . ':' . $selectedVariationId;
         $products = wc_get_products([
             'status' => ['publish', 'private'],
@@ -472,12 +483,29 @@ final class CalendarBookingsModule
             echo '<option value="' . esc_attr($value) . '"' . selected($selectedTarget, $value, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select>';
-        echo '<p class="description">' . esc_html__('For booking variable products, choose the product variation directly from this list.', 'devagent-wbr-rentals-bookings') . '</p></td>';
+        echo '<p class="description">' . esc_html__('For products using the Variable booking type, choose the product variation directly from this list.', 'devagent-wbr-rentals-bookings') . '</p></td>';
         echo '</tr>';
 
         echo '<tr>';
         echo '<th scope="row"><label for="devawbrentbk-calendar-month">' . esc_html__('Month', 'devagent-wbr-rentals-bookings') . '</label></th>';
-        echo '<td><input id="devawbrentbk-calendar-month" type="month" name="month" value="' . esc_attr($selectedMonth) . '" /></td>';
+        echo '<td><div class="devawbrentbk-calendar-month-filter">';
+        echo '<select id="devawbrentbk-calendar-month" name="month_number" aria-label="' . esc_attr__('Month', 'devagent-wbr-rentals-bookings') . '">';
+        for ($monthNumber = 1; $monthNumber <= 12; $monthNumber++) {
+            $monthDate = \DateTimeImmutable::createFromFormat(
+                '!Y-n-j',
+                sprintf('%04d-%d-1', $selectedYear, $monthNumber),
+                wp_timezone()
+            );
+            $monthLabel = $monthDate instanceof \DateTimeImmutable
+                ? wp_date('F', $monthDate->getTimestamp(), wp_timezone())
+                : (string) $monthNumber;
+
+            echo '<option value="' . esc_attr((string) $monthNumber) . '"' . selected($selectedMonthNumber, $monthNumber, false) . '>' . esc_html($monthLabel) . '</option>';
+        }
+        echo '</select>';
+        echo '<label class="screen-reader-text" for="devawbrentbk-calendar-year">' . esc_html__('Year', 'devagent-wbr-rentals-bookings') . '</label>';
+        echo '<input id="devawbrentbk-calendar-year" type="number" name="month_year" min="1000" max="9999" step="1" value="' . esc_attr((string) $selectedYear) . '" />';
+        echo '</div></td>';
         echo '</tr>';
         echo '</tbody></table>';
 
@@ -610,9 +638,9 @@ final class CalendarBookingsModule
         $days = isset($calendar['availability']['days']) && is_array($calendar['availability']['days']) ? $calendar['availability']['days'] : [];
         $dayBookings = isset($calendar['day_bookings']) && is_array($calendar['day_bookings']) ? $calendar['day_bookings'] : [];
 
-        echo '<table class="widefat striped" style="max-width:1100px;">';
+        echo '<table class="widefat striped devawbrentbk-calendar-table">';
         echo '<thead><tr>';
-        echo '<th>' . esc_html__('Date', 'devagent-wbr-rentals-bookings') . '</th>';
+        echo '<th scope="col" class="devawbrentbk-calendar-table__date">' . esc_html__('Date', 'devagent-wbr-rentals-bookings') . '</th>';
         echo '<th>' . esc_html__('Status', 'devagent-wbr-rentals-bookings') . '</th>';
         echo '<th>' . esc_html__('Remaining', 'devagent-wbr-rentals-bookings') . '</th>';
         echo '<th>' . esc_html__('Reasons', 'devagent-wbr-rentals-bookings') . '</th>';
@@ -643,9 +671,20 @@ final class CalendarBookingsModule
                 $effectiveCapacity = max(0, (int) $availableQty + $bookedQty);
             }
 
-            echo '<tr>';
-            echo '<td><strong>' . esc_html($date) . '</strong></td>';
-            echo '<td>' . esc_html(ucfirst($status)) . '</td>';
+            $rowClasses = ['devawbrentbk-calendar-table__row'];
+            if ($status === 'blocked') {
+                $rowClasses[] = 'devawbrentbk-calendar-table__row--blocked';
+            }
+
+            $statusLabel = match ($status) {
+                'blocked' => __('Blocked', 'devagent-wbr-rentals-bookings'),
+                'limited' => __('Limited', 'devagent-wbr-rentals-bookings'),
+                default => __('Available', 'devagent-wbr-rentals-bookings'),
+            };
+
+            echo '<tr class="' . esc_attr(implode(' ', $rowClasses)) . '">';
+            echo '<td class="devawbrentbk-calendar-table__date"><strong>' . esc_html($date) . '</strong></td>';
+            echo '<td>' . esc_html($statusLabel) . '</td>';
             echo '<td>';
             echo esc_html((string) max(0, (int) $availableQty));
             echo '</td>';

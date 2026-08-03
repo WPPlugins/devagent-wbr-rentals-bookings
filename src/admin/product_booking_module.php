@@ -264,20 +264,20 @@ final class ProductBookingModule
             $ordered[$key] = $label;
 
             if ($key === 'simple') {
-                $ordered['devawbrentbk_booking_simple'] = __('Booking simple', 'devagent-wbr-rentals-bookings');
+                $ordered['devawbrentbk_booking_simple'] = _x('Simple booking', 'WooCommerce product type', 'devagent-wbr-rentals-bookings');
             }
 
             if ($key === 'variable') {
-                $ordered['devawbrentbk_booking_variable'] = __('Booking variable', 'devagent-wbr-rentals-bookings');
+                $ordered['devawbrentbk_booking_variable'] = _x('Variable booking', 'WooCommerce product type', 'devagent-wbr-rentals-bookings');
             }
         }
 
         if (! isset($ordered['devawbrentbk_booking_simple'])) {
-            $ordered['devawbrentbk_booking_simple'] = __('Booking simple', 'devagent-wbr-rentals-bookings');
+            $ordered['devawbrentbk_booking_simple'] = _x('Simple booking', 'WooCommerce product type', 'devagent-wbr-rentals-bookings');
         }
 
         if (! isset($ordered['devawbrentbk_booking_variable'])) {
-            $ordered['devawbrentbk_booking_variable'] = __('Booking variable', 'devagent-wbr-rentals-bookings');
+            $ordered['devawbrentbk_booking_variable'] = _x('Variable booking', 'WooCommerce product type', 'devagent-wbr-rentals-bookings');
         }
 
         return $ordered;
@@ -291,7 +291,7 @@ final class ProductBookingModule
      * classes are discarded, native product types such as simple, grouped, external and
      * variable lose their General/Inventory/Shipping visibility rules.
      *
-     * Booking simple stores its settings in the native General panel, so the General tab
+     * Simple booking stores its settings in the native General panel, so the General tab
      * should not receive a `show_if_booking_*` class. Leaving WooCommerce's default
      * General-tab classes intact prevents native product tabs from being hidden.
      *
@@ -551,7 +551,8 @@ final class ProductBookingModule
         $this->renderSharedBookingFields($post->ID, false);
         if ($this->shouldRenderPricingPlaceholder($post->ID, 'devawbrentbk_booking_simple')) {
             echo '<p><strong>' . esc_html__('Pricing', 'devagent-wbr-rentals-bookings') . '</strong><br />';
-            echo '<span>' . esc_html__('Advanced booking pricing remains a future upgrade surface in Lite. The current flow keeps WooCommerce base price and multiplies it later by booking units.', 'devagent-wbr-rentals-bookings') . '</span></p>';
+            $this->renderPricingAddonGuidance(false);
+            echo '</p>';
         }
 
         $booking_product = $product_object instanceof \WC_Product ? $product_object : wc_get_product($post->ID);
@@ -567,7 +568,7 @@ final class ProductBookingModule
 
         echo '<div class="options_group devawbrentbk-product-booking-variable-notice show_if_devawbrentbk_booking_variable">';
         echo '<p class="form-field"><strong>' . esc_html__('DevAgent WBR booking variations', 'devagent-wbr-rentals-bookings') . '</strong><br />';
-        echo '<span class="description">' . esc_html__('For Booking variable products, booking options are configured inside each variation. The General tab does not contain shared booking options.', 'devagent-wbr-rentals-bookings') . '</span></p>';
+        echo '<span class="description">' . esc_html__('For products using the Variable booking type, booking options are configured inside each variation. The General tab does not contain shared booking options.', 'devagent-wbr-rentals-bookings') . '</span></p>';
         echo '</div>';
 
     }
@@ -635,7 +636,9 @@ final class ProductBookingModule
 
         if ($this->shouldRenderPricingPlaceholder($variation->ID, 'booking_variation')) {
             echo '<div class="form-row form-row-full devawbrentbk-variation-booking-fields show_if_devawbrentbk_booking_variable' . esc_attr($visibility_class) . '">';
-            echo '<p class="description">' . esc_html__('Pricing panel placeholder: advanced pricing is not part of Lite yet.', 'devagent-wbr-rentals-bookings') . '</p>';
+            echo '<p><strong>' . esc_html__('Pricing', 'devagent-wbr-rentals-bookings') . '</strong><br />';
+            $this->renderPricingAddonGuidance(true);
+            echo '</p>';
             echo '</div>';
         }
 
@@ -829,6 +832,24 @@ final class ProductBookingModule
         }
 
         return $current;
+    }
+
+    private function renderPricingAddonGuidance(bool $variation): void
+    {
+        echo '<span class="description">';
+
+        if ($variation) {
+            echo esc_html__('The WooCommerce price of this variation is used as the rate per booking unit and is multiplied by the number of booked days or nights. Flexible and seasonal date-based rates are available through the separate DevAgent WBR — Dynamic Pricing add-on.', 'devagent-wbr-rentals-bookings');
+        } else {
+            echo esc_html__('The WooCommerce product price is used as the rate per booking unit and is multiplied by the number of booked days or nights. Flexible and seasonal date-based rates are available through the separate DevAgent WBR — Dynamic Pricing add-on.', 'devagent-wbr-rentals-bookings');
+        }
+
+        echo '</span>';
+
+        $upgrade_capability = (string) ($this->admin_module->capabilities()['pages']['upgrade'] ?? 'manage_woocommerce');
+        if (current_user_can($upgrade_capability)) {
+            echo ' <a href="' . esc_url(admin_url('admin.php?page=devawbrentbk-upgrade')) . '">' . esc_html__('View available add-ons', 'devagent-wbr-rentals-bookings') . '</a>';
+        }
     }
 
     private function shouldRenderPricingPlaceholder(int $entity_id, string $context): bool

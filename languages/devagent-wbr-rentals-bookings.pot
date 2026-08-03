@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DevAgent WBR 1.1.0\n"
+"Project-Id-Version: DevAgent WBR 1.1.1\n"
 "Report-Msgid-Bugs-To: https://devagent.es/devagent-wbr/\n"
-"POT-Creation-Date: 2026-07-16 00:00+0000\n"
+"POT-Creation-Date: 2026-07-23 10:30+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -56,10 +56,6 @@ msgstr ""
 msgid "Advanced"
 msgstr ""
 
-#: src/admin/product_booking_module.php:554
-msgid "Advanced booking pricing remains a future upgrade surface in Lite. The current flow keeps WooCommerce base price and multiplies it later by booking units."
-msgstr ""
-
 #: src/admin/calendar_bookings_module.php:770
 msgid "All availability cache entries were invalidated."
 msgstr ""
@@ -104,7 +100,7 @@ msgstr ""
 msgid "Availability could not be verified for the selected dates."
 msgstr ""
 
-#: src/admin/calendar_bookings_module.php:709 src/frontend/frontend_booking_module.php:140
+#: src/admin/calendar_bookings_module.php:682 src/admin/calendar_bookings_module.php:748 src/frontend/frontend_booking_module.php:140
 msgid "Available"
 msgstr ""
 
@@ -124,7 +120,7 @@ msgstr ""
 msgid "Blackouts were saved and related cache was invalidated."
 msgstr ""
 
-#: src/admin/calendar_bookings_module.php:711
+#: src/admin/calendar_bookings_module.php:680 src/admin/calendar_bookings_module.php:750
 msgid "Blocked"
 msgstr ""
 
@@ -146,14 +142,6 @@ msgstr ""
 
 #: src/services/booking_request_validator.php:45
 msgid "Booking is not enabled for this product."
-msgstr ""
-
-#: src/admin/product_booking_module.php:267 src/admin/product_booking_module.php:276
-msgid "Booking simple"
-msgstr ""
-
-#: src/admin/product_booking_module.php:271 src/admin/product_booking_module.php:280
-msgid "Booking variable"
 msgstr ""
 
 #: src/admin/calendar_bookings_module.php:619
@@ -360,16 +348,16 @@ msgstr ""
 msgid "Filters"
 msgstr ""
 
-#: src/admin/product_booking_module.php:570
-msgid "For Booking variable products, booking options are configured inside each variation. The General tab does not contain shared booking options."
+#: src/frontend/frontend_booking_module.php:151
+msgid "For night bookings, choose a check-in date before the check-out date."
+msgstr ""
+
+#: src/admin/product_booking_module.php:571
+msgid "For products using the Variable booking type, booking options are configured inside each variation. The General tab does not contain shared booking options."
 msgstr ""
 
 #: src/admin/calendar_bookings_module.php:475
-msgid "For booking variable products, choose the product variation directly from this list."
-msgstr ""
-
-#: src/frontend/frontend_booking_module.php:151
-msgid "For night bookings, choose a check-in date before the check-out date."
+msgid "For products using the Variable booking type, choose the product variation directly from this list."
 msgstr ""
 
 #: src/frontend/frontend_booking_module.php:158
@@ -457,7 +445,7 @@ msgstr ""
 msgid "Lightweight and extensible rentals and bookings for WooCommerce."
 msgstr ""
 
-#: src/admin/calendar_bookings_module.php:710 src/frontend/frontend_booking_module.php:141
+#: src/admin/calendar_bookings_module.php:681 src/admin/calendar_bookings_module.php:749 src/frontend/frontend_booking_module.php:141
 msgid "Limited"
 msgstr ""
 
@@ -533,8 +521,12 @@ msgstr ""
 msgid "Monday"
 msgstr ""
 
-#: src/admin/admin_definitions.php:124 src/admin/calendar_bookings_module.php:479
+#: src/admin/admin_definitions.php:124 src/admin/calendar_bookings_module.php:490 src/admin/calendar_bookings_module.php:492
 msgid "Month"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php:506
+msgid "Year"
 msgstr ""
 
 #: src/admin/calendar_bookings_module.php:242
@@ -615,10 +607,6 @@ msgstr ""
 
 #: src/admin/product_booking_module.php:553
 msgid "Pricing"
-msgstr ""
-
-#: src/admin/product_booking_module.php:638
-msgid "Pricing panel placeholder: advanced pricing is not part of Lite yet."
 msgstr ""
 
 #: src/admin/calendar_bookings_module.php:462
@@ -757,6 +745,11 @@ msgstr ""
 msgid "Show remaining availability"
 msgstr ""
 
+#: src/admin/product_booking_module.php:267 src/admin/product_booking_module.php:276
+msgctxt "WooCommerce product type"
+msgid "Simple booking"
+msgstr ""
+
 #: src/admin/admin_module.php:548
 msgid "Singular label"
 msgstr ""
@@ -873,6 +866,14 @@ msgstr ""
 msgid "The text below each date shows the remaining availability for this product."
 msgstr ""
 
+#: src/admin/product_booking_module.php:842
+msgid "The WooCommerce price of this variation is used as the rate per booking unit and is multiplied by the number of booked days or nights. Flexible and seasonal date-based rates are available through the separate DevAgent WBR — Dynamic Pricing add-on."
+msgstr ""
+
+#: src/admin/product_booking_module.php:844
+msgid "The WooCommerce product price is used as the rate per booking unit and is multiplied by the number of booked days or nights. Flexible and seasonal date-based rates are available through the separate DevAgent WBR — Dynamic Pricing add-on."
+msgstr ""
+
 #: src/admin/product_booking_module.php:628
 msgid "These values apply to this booking variation. Leave numeric fields empty to inherit from the parent product or use global defaults where applicable."
 msgstr ""
@@ -961,6 +962,11 @@ msgstr ""
 msgid "Use 0 to fully close the date while keeping the rule explicit as a capacity override."
 msgstr ""
 
+#: src/admin/product_booking_module.php:271 src/admin/product_booking_module.php:280
+msgctxt "WooCommerce product type"
+msgid "Variable booking"
+msgstr ""
+
 #: src/admin/calendar_bookings_module.php:525
 msgid "Variation %d"
 msgstr ""
@@ -971,6 +977,10 @@ msgstr ""
 
 #: src/admin/admin_module.php:719
 msgid "View add-on and buy license"
+msgstr ""
+
+#: src/admin/product_booking_module.php:851
+msgid "View available add-ons"
 msgstr ""
 
 #: src/frontend/frontend_booking_module.php:158

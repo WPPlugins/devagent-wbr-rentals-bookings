@@ -1,0 +1,41 @@
+.devawbrentbk-calendar-month-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.devawbrentbk-calendar-month-filter select {
+    min-width: 150px;
+}
+
+.devawbrentbk-calendar-month-filter input[type="number"] {
+    width: 100px;
+}
+
+.devawbrentbk-calendar-table {
+    max-width: 1100px;
+}
+
+.devawbrentbk-calendar-table th.devawbrentbk-calendar-table__date,
+.devawbrentbk-calendar-table td.devawbrentbk-calendar-table__date {
+    box-sizing: border-box;
+    width: 130px;
+    min-width: 130px;
+    white-space: nowrap;
+}
+
+.devawbrentbk-calendar-table.widefat.striped > tbody > tr.devawbrentbk-calendar-table__row--blocked > th,
+.devawbrentbk-calendar-table.widefat.striped > tbody > tr.devawbrentbk-calendar-table__row--blocked > td {
+    background: #fcf0f1;
+}
+
+.devawbrentbk-calendar-table.widefat.striped > tbody > tr.devawbrentbk-calendar-table__row--blocked:hover > th,
+.devawbrentbk-calendar-table.widefat.striped > tbody > tr.devawbrentbk-calendar-table__row--blocked:hover > td {
+    background: #facfd2;
+}
+
+.devawbrentbk-calendar-table__row--blocked td:nth-child(2) {
+    color: #8a2424;
+    font-weight: 600;
+}

@@ -34,7 +34,7 @@ function devawbrentbk_uninstall_current_site(): void
 /**
  * Convert custom booking product types back to native WooCommerce product types.
  *
- * Booking simple products become simple products. Booking variable products
+ * Simple booking products become simple products. Variable booking products
  * become variable products. Variations and WooCommerce order data are preserved.
  */
 function devawbrentbk_uninstall_convert_booking_product_types(): void

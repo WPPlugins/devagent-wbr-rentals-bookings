@@ -129,6 +129,7 @@ final class FrontendBookingModule
             'resourceLabelPlural' => (string) $settings['resource_label_plural'],
             'todayYmd' => wp_date('Y-m-d', null, wp_timezone()),
             'dateFormat' => get_option('date_format'),
+            'dateLocale' => str_replace('_', '-', determine_locale()),
             'requiresVariation' => $requires_variation ? 'yes' : 'no',
             'bookingNonce' => wp_create_nonce('devawbrentbk_booking_request'),
             'i18n' => [
