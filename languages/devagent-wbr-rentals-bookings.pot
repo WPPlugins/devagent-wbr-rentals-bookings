@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DevAgent WBR 1.1.1\n"
+"Project-Id-Version: DevAgent WBR 1.2.0\n"
 "Report-Msgid-Bugs-To: https://devagent.es/devagent-wbr/\n"
-"POT-Creation-Date: 2026-07-23 10:30+0000\n"
+"POT-Creation-Date: 2026-08-24 18:30+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -1037,4 +1037,32 @@ msgstr ""
 
 #: src/admin/calendar_bookings_module.php:688
 msgid "− Capacity"
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "Accept hourly bookings and appointments with configurable schedules, time slots, duration and capacity for simple and variable booking products."
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "DevAgent WBR — Hourly Bookings & Appointments"
+msgstr ""
+
+#: src/admin/admin_module.php
+msgid "PREMIUM ADD-ON"
+msgstr ""
+
+#: src/admin/product_booking_module.php
+msgid "This booking product uses a booking mode that is not currently available: %s. Restore the add-on that provides this mode before accepting new bookings."
+msgstr ""
+
+#: src/booking_modes/unavailable_booking_frontend_renderer.php
+msgid "The booking configuration for this product is currently unavailable. Please contact the store before trying again."
+msgstr ""
+
+#: src/infrastructure/woocommerce/booking_purchase_flow_module.php
+msgid "The booking mode configured for this product is not currently available. Please contact the store or try again later."
+msgstr ""
+
+#: src/infrastructure/woocommerce/booking_purchase_flow_module.php
+msgid "A booking in your cart uses a booking mode that is no longer available. Checkout cannot continue until that booking is removed or the required add-on is restored."
 msgstr ""

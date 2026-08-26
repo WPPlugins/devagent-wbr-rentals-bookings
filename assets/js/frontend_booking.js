@@ -340,6 +340,24 @@
                     source: source
                 }
             }));
+
+            surface.dispatchEvent(new CustomEvent('devawbrentbk_booking_context_changed', {
+                bubbles: true,
+                detail: {
+                    bookingMode: 'date_range',
+                    productId: productId,
+                    variationId: updateVariationId(surface),
+                    quantity: selectedQuantity(),
+                    valid: selectionIsValid(),
+                    source: source,
+                    payload: {
+                        startDate: hiddenStart.value || '',
+                        endDate: hiddenEnd.value || '',
+                        billingMode: config.billingMode === 'night' ? 'night' : 'day',
+                        units: selectedUnits()
+                    }
+                }
+            }));
         }
 
         function syncSelectionFromPicker(source, shouldEmit) {

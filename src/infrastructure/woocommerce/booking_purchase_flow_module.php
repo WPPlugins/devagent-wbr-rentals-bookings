@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Devawbrentbk\RentalsBookings\Infrastructure\Woocommerce;
 
-use Devawbrentbk\RentalsBookings\Contracts\PricingServiceInterface;
-use Devawbrentbk\RentalsBookings\Services\BookingMetaFormatter;
-use Devawbrentbk\RentalsBookings\Services\BookingRequestValidator;
+use Devawbrentbk\RentalsBookings\BookingModes\BookingModeCartContract;
+use Devawbrentbk\RentalsBookings\BookingModes\BookingModeRegistry;
+use Devawbrentbk\RentalsBookings\BookingModes\DateRange\DateRangeRequestHandler;
+use Devawbrentbk\RentalsBookings\Contracts\BookingModeResolverInterface;
 
 if (! defined('ABSPATH')) {
     exit;
@@ -16,14 +17,9 @@ final class BookingPurchaseFlowModule
 {
     private bool $initialized = false;
 
-    /**
-     * @param array<string, mixed> $bookingMetaContract
-     */
     public function __construct(
-        private BookingRequestValidator $bookingRequestValidator,
-        private PricingServiceInterface $pricingService,
-        private BookingMetaFormatter $bookingMetaFormatter,
-        private array $bookingMetaContract
+        private readonly BookingModeResolverInterface $booking_mode_resolver,
+        private readonly BookingModeRegistry $booking_mode_registry
     ) {
     }
 
@@ -43,6 +39,7 @@ final class BookingPurchaseFlowModule
         add_action('woocommerce_checkout_create_order_line_item', [$this, 'persistOrderItemMeta'], 10, 4);
         add_action('woocommerce_checkout_process', [$this, 'revalidateCheckout']);
         add_filter('woocommerce_order_item_get_formatted_meta_data', [$this, 'filterFormattedOrderItemMeta'], 10, 2);
+        add_filter('woocommerce_hidden_order_itemmeta', [$this, 'hideBookingModeOrderMeta'], 10, 1);
     }
 
     public function validateAddToCart(bool $passed, int $productId, int $quantity, int $variationId = 0, array $variations = []): bool
@@ -53,25 +50,25 @@ final class BookingPurchaseFlowModule
             return false;
         }
 
-        if (! $this->requestContainsBookingData() && ! $this->isBookingEnabled($productId, $variationId)) {
+        if (! $this->requestContainsAnyBookingData() && ! $this->isBookingEnabled($productId, $variationId)) {
             return $passed;
         }
 
-        if (! $this->hasValidBookingNonce()) {
-            wc_add_notice(__('The booking request could not be verified. Please refresh the page and try again.', 'devagent-wbr-rentals-bookings'), 'error');
+        $resolution = $this->booking_mode_resolver->resolve($productId, $variationId);
+        if (! $resolution->isAvailable()) {
+            $this->addUnavailableModeNotice();
             return false;
         }
 
-        $validation = $this->bookingRequestValidator->validate([
-            'product_id' => $productId,
-            'variation_id' => $variationId,
-            'quantity' => $quantity,
-            'start_date' => $this->postedValue('devawbrentbk_start_date'),
-            'end_date' => $this->postedValue('devawbrentbk_end_date'),
-        ]);
+        $definition = $this->booking_mode_registry->get($resolution->bookingMode());
+        if ($definition === null) {
+            $this->addUnavailableModeNotice();
+            return false;
+        }
 
-        if (! $validation['valid']) {
-            foreach ($validation['errors'] as $error) {
+        $validation = $definition->requestHandler()->validateRequest($productId, $variationId, $quantity);
+        if (! $validation->isValid()) {
+            foreach ($validation->errors() as $error) {
                 wc_add_notice($error, 'error');
             }
 
@@ -87,43 +84,51 @@ final class BookingPurchaseFlowModule
      */
     public function attachCartItemData(array $cartItemData, int $productId, int $variationId, int $quantity): array
     {
-        if (! $this->requestContainsBookingData()) {
+        $resolution = $this->booking_mode_resolver->resolve($productId, $variationId);
+        if (! $resolution->isAvailable()) {
             return $cartItemData;
         }
 
-        if (! $this->hasValidBookingNonce()) {
+        $definition = $this->booking_mode_registry->get($resolution->bookingMode());
+        if ($definition === null || ! $definition->requestHandler()->containsRequestData()) {
             return $cartItemData;
         }
 
-        $validation = $this->bookingRequestValidator->validate([
-            'product_id' => $productId,
-            'variation_id' => $variationId,
-            'quantity' => $quantity,
-            'start_date' => $this->postedValue('devawbrentbk_start_date'),
-            'end_date' => $this->postedValue('devawbrentbk_end_date'),
-        ]);
-
-        if (! $validation['valid'] || ! isset($validation['data']) || ! is_array($validation['data'])) {
+        $validation = $definition->requestHandler()->validateRequest($productId, $variationId, $quantity);
+        if (! $validation->isValid()) {
             return $cartItemData;
         }
 
-        $payload = $this->bookingMetaFormatter->buildMetaPayload($validation['data']);
+        $payload = $definition->requestHandler()->buildPayload($validation);
+        $booking_mode = $resolution->bookingMode();
 
-        $cartItemData['devawbrentbk_booking'] = $payload;
-        $cartItemData['devawbrentbk_booking_summary'] = $this->bookingMetaFormatter->bookingSummary($payload);
-        $cartItemData['devawbrentbk_booking_hash'] = md5(wp_json_encode($payload) ?: '');
-        $cartItemData['devawbrentbk_booking_base_price'] = $this->resolveBasePrice($productId, $variationId);
+        $cartItemData[BookingModeCartContract::MODE_KEY] = $booking_mode;
+        if ($booking_mode === DateRangeRequestHandler::MODE) {
+            $cartItemData[BookingModeCartContract::DATE_RANGE_PAYLOAD_KEY] = $payload;
+        } else {
+            $cartItemData[BookingModeCartContract::CUSTOM_PAYLOAD_KEY] = $payload;
+        }
 
-        $filteredCartItemData = apply_filters(
-            'devawbrentbk_booking_cart_item_data',
-            $cartItemData,
-            $payload,
-            $productId,
-            $variationId,
-            $quantity
-        );
+        $cartItemData[BookingModeCartContract::SUMMARY_KEY] = $definition->itemPresenter()->summary($payload);
+        $cartItemData[BookingModeCartContract::HASH_KEY] = $booking_mode === DateRangeRequestHandler::MODE
+            ? md5(wp_json_encode($payload) ?: '')
+            : md5(wp_json_encode(['booking_mode' => $booking_mode, 'payload' => $payload]) ?: '');
+        $cartItemData[BookingModeCartContract::BASE_PRICE_KEY] = $this->resolveBasePrice($productId, $variationId);
 
-        return is_array($filteredCartItemData) ? $filteredCartItemData : $cartItemData;
+        if ($booking_mode === DateRangeRequestHandler::MODE) {
+            $filteredCartItemData = apply_filters(
+                'devawbrentbk_booking_cart_item_data',
+                $cartItemData,
+                $payload,
+                $productId,
+                $variationId,
+                $quantity
+            );
+
+            return is_array($filteredCartItemData) ? $filteredCartItemData : $cartItemData;
+        }
+
+        return $cartItemData;
     }
 
     /**
@@ -133,20 +138,34 @@ final class BookingPurchaseFlowModule
      */
     public function restoreCartItemFromSession(array $cartItem, array $sessionValues, string $cartItemKey): array
     {
-        if (isset($sessionValues['devawbrentbk_booking']) && is_array($sessionValues['devawbrentbk_booking'])) {
-            $cartItem['devawbrentbk_booking'] = $sessionValues['devawbrentbk_booking'];
+        $has_date_range_payload = isset($sessionValues[BookingModeCartContract::DATE_RANGE_PAYLOAD_KEY])
+            && is_array($sessionValues[BookingModeCartContract::DATE_RANGE_PAYLOAD_KEY]);
+        $booking_mode = isset($sessionValues[BookingModeCartContract::MODE_KEY]) && is_scalar($sessionValues[BookingModeCartContract::MODE_KEY])
+            ? sanitize_key((string) $sessionValues[BookingModeCartContract::MODE_KEY])
+            : ($has_date_range_payload ? DateRangeRequestHandler::MODE : '');
+
+        if ($booking_mode !== '') {
+            $cartItem[BookingModeCartContract::MODE_KEY] = $booking_mode;
         }
 
-        if (isset($sessionValues['devawbrentbk_booking_summary']) && is_string($sessionValues['devawbrentbk_booking_summary'])) {
-            $cartItem['devawbrentbk_booking_summary'] = $sessionValues['devawbrentbk_booking_summary'];
+        if ($has_date_range_payload) {
+            $cartItem[BookingModeCartContract::DATE_RANGE_PAYLOAD_KEY] = $sessionValues[BookingModeCartContract::DATE_RANGE_PAYLOAD_KEY];
         }
 
-        if (isset($sessionValues['devawbrentbk_booking_hash']) && is_string($sessionValues['devawbrentbk_booking_hash'])) {
-            $cartItem['devawbrentbk_booking_hash'] = $sessionValues['devawbrentbk_booking_hash'];
+        if (isset($sessionValues[BookingModeCartContract::CUSTOM_PAYLOAD_KEY]) && is_array($sessionValues[BookingModeCartContract::CUSTOM_PAYLOAD_KEY])) {
+            $cartItem[BookingModeCartContract::CUSTOM_PAYLOAD_KEY] = $sessionValues[BookingModeCartContract::CUSTOM_PAYLOAD_KEY];
         }
 
-        if (isset($sessionValues['devawbrentbk_booking_base_price']) && is_numeric($sessionValues['devawbrentbk_booking_base_price'])) {
-            $cartItem['devawbrentbk_booking_base_price'] = (float) $sessionValues['devawbrentbk_booking_base_price'];
+        if (isset($sessionValues[BookingModeCartContract::SUMMARY_KEY]) && is_string($sessionValues[BookingModeCartContract::SUMMARY_KEY])) {
+            $cartItem[BookingModeCartContract::SUMMARY_KEY] = $sessionValues[BookingModeCartContract::SUMMARY_KEY];
+        }
+
+        if (isset($sessionValues[BookingModeCartContract::HASH_KEY]) && is_string($sessionValues[BookingModeCartContract::HASH_KEY])) {
+            $cartItem[BookingModeCartContract::HASH_KEY] = $sessionValues[BookingModeCartContract::HASH_KEY];
+        }
+
+        if (isset($sessionValues[BookingModeCartContract::BASE_PRICE_KEY]) && is_numeric($sessionValues[BookingModeCartContract::BASE_PRICE_KEY])) {
+            $cartItem[BookingModeCartContract::BASE_PRICE_KEY] = (float) $sessionValues[BookingModeCartContract::BASE_PRICE_KEY];
         }
 
         $filteredCartItem = apply_filters(
@@ -174,22 +193,32 @@ final class BookingPurchaseFlowModule
                 continue;
             }
 
-            if (! isset($cartItem['devawbrentbk_booking']) || ! is_array($cartItem['devawbrentbk_booking'])) {
+            $booking_mode = $this->bookingModeFromCartItem($cartItem);
+            if ($booking_mode === '') {
                 continue;
             }
 
-            $payload = $cartItem['devawbrentbk_booking'];
-            $units = max(1, absint($payload['_devawbrentbk_units'] ?? 1));
+            $definition = $this->booking_mode_registry->get($booking_mode);
+            if ($definition === null) {
+                continue;
+            }
+
+            $payload = $this->payloadFromCartItem($cartItem, $booking_mode);
+            if ($payload === null) {
+                continue;
+            }
+
             $product = $cartItem['data'];
-            $basePrice = isset($cartItem['devawbrentbk_booking_base_price']) && is_numeric($cartItem['devawbrentbk_booking_base_price'])
-                ? (float) $cartItem['devawbrentbk_booking_base_price']
+            $basePrice = isset($cartItem[BookingModeCartContract::BASE_PRICE_KEY]) && is_numeric($cartItem[BookingModeCartContract::BASE_PRICE_KEY])
+                ? (float) $cartItem[BookingModeCartContract::BASE_PRICE_KEY]
                 : (float) $product->get_price('edit');
 
-            $calculated = $this->pricingService->calculate($basePrice, $units, [
+            $calculated = $definition->pricingStrategy()->calculate($basePrice, [
                 'cart_item_key' => $cartItemKey,
                 'product_id' => isset($cartItem['product_id']) ? absint($cartItem['product_id']) : $product->get_id(),
                 'variation_id' => isset($cartItem['variation_id']) ? absint($cartItem['variation_id']) : 0,
                 'booking_payload' => $payload,
+                'booking_mode' => $booking_mode,
                 'cart_item' => $cartItem,
                 'quantity' => isset($cartItem['quantity']) ? max(1, absint($cartItem['quantity'])) : 1,
             ]);
@@ -205,11 +234,18 @@ final class BookingPurchaseFlowModule
      */
     public function renderCartItemData(array $itemData, array $cartItem): array
     {
-        if (! isset($cartItem['devawbrentbk_booking']) || ! is_array($cartItem['devawbrentbk_booking'])) {
+        $booking_mode = $this->bookingModeFromCartItem($cartItem);
+        if ($booking_mode === '') {
             return $itemData;
         }
 
-        foreach ($this->bookingMetaFormatter->displayRows($cartItem['devawbrentbk_booking']) as $row) {
+        $definition = $this->booking_mode_registry->get($booking_mode);
+        $payload = $this->payloadFromCartItem($cartItem, $booking_mode);
+        if ($definition === null || $payload === null) {
+            return $itemData;
+        }
+
+        foreach ($definition->itemPresenter()->cartRows($payload) as $row) {
             $itemData[] = [
                 'name' => $row['name'],
                 'value' => $row['display'],
@@ -219,34 +255,22 @@ final class BookingPurchaseFlowModule
         return $itemData;
     }
 
-    /**
-     * @param array<string, mixed> $values
-     */
+    /** @param array<string, mixed> $values */
     public function persistOrderItemMeta(\WC_Order_Item_Product $item, string $cartItemKey, array $values, \WC_Order $order): void
     {
-        if (! isset($values['devawbrentbk_booking']) || ! is_array($values['devawbrentbk_booking'])) {
+        $booking_mode = $this->bookingModeFromCartItem($values);
+        if ($booking_mode === '') {
             return;
         }
 
-        $payload = $values['devawbrentbk_booking'];
-        $metaKeys = isset($this->bookingMetaContract['meta_keys']) && is_array($this->bookingMetaContract['meta_keys'])
-            ? array_keys($this->bookingMetaContract['meta_keys'])
-            : [];
-
-        foreach ($metaKeys as $metaKey) {
-            if (array_key_exists($metaKey, $payload)) {
-                $item->add_meta_data($metaKey, $payload[$metaKey], true);
-            }
+        $definition = $this->booking_mode_registry->get($booking_mode);
+        $payload = $this->payloadFromCartItem($values, $booking_mode);
+        if ($definition === null || $payload === null) {
+            return;
         }
 
-        do_action(
-            'devawbrentbk_booking_order_item_created',
-            $item,
-            $cartItemKey,
-            $values,
-            $order,
-            $payload
-        );
+        $item->add_meta_data(BookingModeCartContract::ORDER_MODE_META_KEY, $booking_mode, true);
+        $definition->orderPersistence()->persist($item, $cartItemKey, $values, $order, $payload);
     }
 
     public function revalidateCheckout(): void
@@ -256,25 +280,24 @@ final class BookingPurchaseFlowModule
         }
 
         foreach (WC()->cart->get_cart() as $cartItem) {
-            if (! isset($cartItem['devawbrentbk_booking']) || ! is_array($cartItem['devawbrentbk_booking'])) {
+            $booking_mode = $this->bookingModeFromCartItem($cartItem);
+            if ($booking_mode === '') {
+                continue;
+            }
+
+            $definition = $this->booking_mode_registry->get($booking_mode);
+            if ($definition === null) {
+                $this->addCheckoutUnavailableModeNotice();
                 continue;
             }
 
             $productId = isset($cartItem['product_id']) ? absint($cartItem['product_id']) : 0;
             $variationId = isset($cartItem['variation_id']) ? absint($cartItem['variation_id']) : 0;
-            $quantity = isset($cartItem['quantity']) ? absint($cartItem['quantity']) : 1;
-            $payload = $cartItem['devawbrentbk_booking'];
+            $quantity = isset($cartItem['quantity']) ? max(1, absint($cartItem['quantity'])) : 1;
+            $validation = $definition->requestHandler()->revalidateCartItem($productId, $variationId, $quantity, $cartItem);
 
-            $validation = $this->bookingRequestValidator->validate([
-                'product_id' => $productId,
-                'variation_id' => $variationId,
-                'quantity' => $quantity,
-                'start_date' => (string) ($payload['_devawbrentbk_start_date'] ?? ''),
-                'end_date' => (string) ($payload['_devawbrentbk_end_date'] ?? ''),
-            ]);
-
-            if (! $validation['valid']) {
-                $message = $validation['errors'][0] ?? __('A booking in your cart is no longer available.', 'devagent-wbr-rentals-bookings');
+            if (! $validation->isValid()) {
+                $message = $validation->errors()[0] ?? __('A booking in your cart is no longer available.', 'devagent-wbr-rentals-bookings');
                 wc_add_notice(
                     sprintf(
                         /* translators: %s: booking validation error */
@@ -297,20 +320,30 @@ final class BookingPurchaseFlowModule
             return $formattedMeta;
         }
 
-        $payload = $this->extractPayloadFromOrderItem($item);
-        if ($payload === []) {
-            return $formattedMeta;
-        }
-
-        $allowed = array_keys($this->bookingMetaContract['meta_keys'] ?? []);
+        $stored_mode = $item->get_meta(BookingModeCartContract::ORDER_MODE_META_KEY, true);
+        $booking_mode = is_scalar($stored_mode) && sanitize_key((string) $stored_mode) !== ''
+            ? sanitize_key((string) $stored_mode)
+            : DateRangeRequestHandler::MODE;
+        $definition = $this->booking_mode_registry->get($booking_mode);
 
         foreach ($formattedMeta as $metaId => $metaObject) {
-            if (isset($metaObject->key) && in_array((string) $metaObject->key, $allowed, true)) {
+            if (isset($metaObject->key) && (string) $metaObject->key === BookingModeCartContract::ORDER_MODE_META_KEY) {
                 unset($formattedMeta[$metaId]);
             }
         }
 
-        foreach ($this->bookingMetaFormatter->displayRows($payload) as $index => $row) {
+        if ($definition === null) {
+            return $formattedMeta;
+        }
+
+        $hidden_keys = $definition->orderPersistence()->metaKeys();
+        foreach ($formattedMeta as $metaId => $metaObject) {
+            if (isset($metaObject->key) && in_array((string) $metaObject->key, $hidden_keys, true)) {
+                unset($formattedMeta[$metaId]);
+            }
+        }
+
+        foreach ($definition->itemPresenter()->orderRows($item) as $index => $row) {
             $meta = new \stdClass();
             $meta->key = 'devawbrentbk_display_' . $index;
             $meta->value = $row['value'];
@@ -322,30 +355,70 @@ final class BookingPurchaseFlowModule
         return $formattedMeta;
     }
 
-    private function requestContainsBookingData(): bool
+    /** @param string[] $hidden_meta */
+    public function hideBookingModeOrderMeta(array $hidden_meta): array
     {
-        return $this->postedValue('devawbrentbk_start_date') !== '' || $this->postedValue('devawbrentbk_end_date') !== '';
-    }
-
-    private function postedValue(string $key): string
-    {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Booking fields are read during WooCommerce add-to-cart validation; nonce is verified separately when booking data is present.
-        return isset($_POST[$key]) ? sanitize_text_field((string) wp_unslash($_POST[$key])) : '';
-    }
-
-    private function hasValidBookingNonce(): bool
-    {
-        if (! $this->requestContainsBookingData()) {
-            return true;
+        if (! in_array(BookingModeCartContract::ORDER_MODE_META_KEY, $hidden_meta, true)) {
+            $hidden_meta[] = BookingModeCartContract::ORDER_MODE_META_KEY;
         }
 
-        if (! isset($_POST['devawbrentbk_booking_nonce'])) {
-            return false;
+        return $hidden_meta;
+    }
+
+    private function requestContainsAnyBookingData(): bool
+    {
+        foreach ($this->booking_mode_registry->all() as $definition) {
+            if ($definition->requestHandler()->containsRequestData()) {
+                return true;
+            }
         }
 
-        $nonce = sanitize_text_field((string) wp_unslash($_POST['devawbrentbk_booking_nonce']));
+        return false;
+    }
 
-        return false !== wp_verify_nonce($nonce, 'devawbrentbk_booking_request');
+    /** @param array<string, mixed> $cart_item */
+    private function bookingModeFromCartItem(array $cart_item): string
+    {
+        if (isset($cart_item[BookingModeCartContract::MODE_KEY]) && is_scalar($cart_item[BookingModeCartContract::MODE_KEY])) {
+            $mode = sanitize_key((string) $cart_item[BookingModeCartContract::MODE_KEY]);
+            if ($mode !== '') {
+                return $mode;
+            }
+        }
+
+        return isset($cart_item[BookingModeCartContract::DATE_RANGE_PAYLOAD_KEY])
+            && is_array($cart_item[BookingModeCartContract::DATE_RANGE_PAYLOAD_KEY])
+            ? DateRangeRequestHandler::MODE
+            : '';
+    }
+
+    /**
+     * @param array<string, mixed> $cart_item
+     * @return array<string, mixed>|null
+     */
+    private function payloadFromCartItem(array $cart_item, string $booking_mode): ?array
+    {
+        $key = $booking_mode === DateRangeRequestHandler::MODE
+            ? BookingModeCartContract::DATE_RANGE_PAYLOAD_KEY
+            : BookingModeCartContract::CUSTOM_PAYLOAD_KEY;
+
+        return isset($cart_item[$key]) && is_array($cart_item[$key]) ? $cart_item[$key] : null;
+    }
+
+    private function addUnavailableModeNotice(): void
+    {
+        wc_add_notice(
+            __('The booking mode configured for this product is not currently available. Please contact the store or try again later.', 'devagent-wbr-rentals-bookings'),
+            'error'
+        );
+    }
+
+    private function addCheckoutUnavailableModeNotice(): void
+    {
+        wc_add_notice(
+            __('A booking in your cart uses a booking mode that is no longer available. Checkout cannot continue until that booking is removed or the required add-on is restored.', 'devagent-wbr-rentals-bookings'),
+            'error'
+        );
     }
 
     private function isBookingEnabled(int $productId, int $variationId): bool
@@ -401,24 +474,6 @@ final class BookingPurchaseFlowModule
         }
 
         return '';
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function extractPayloadFromOrderItem(\WC_Order_Item_Product $item): array
-    {
-        $payload = [];
-        $metaKeys = array_keys($this->bookingMetaContract['meta_keys'] ?? []);
-
-        foreach ($metaKeys as $metaKey) {
-            $value = $item->get_meta($metaKey, true);
-            if ($value !== '' && $value !== null) {
-                $payload[$metaKey] = $value;
-            }
-        }
-
-        return $payload;
     }
 
     private function resolveBasePrice(int $productId, int $variationId): float

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devawbrentbk\RentalsBookings\Admin;
 
+use Devawbrentbk\RentalsBookings\Contracts\BookingModeResolverInterface;
 use Devawbrentbk\RentalsBookings\Domain\BlackoutIndex;
 
 if (! defined('ABSPATH')) {
@@ -171,15 +172,21 @@ final class ProductBookingModule
      */
     private array $availability_contract;
 
+    private BookingModeResolverInterface $booking_mode_resolver;
+
     private bool $initialized = false;
 
     /**
      * @param array<string, mixed> $availability_contract
      */
-    public function __construct(AdminModule $admin_module, array $availability_contract)
-    {
-        $this->admin_module          = $admin_module;
+    public function __construct(
+        AdminModule $admin_module,
+        array $availability_contract,
+        BookingModeResolverInterface $booking_mode_resolver
+    ) {
+        $this->admin_module = $admin_module;
         $this->availability_contract = $availability_contract;
+        $this->booking_mode_resolver = $booking_mode_resolver;
     }
 
     public function init(): void
@@ -206,11 +213,71 @@ final class ProductBookingModule
         add_action('woocommerce_process_product_meta', [$this, 'saveProductFields'], 20);
         add_action('save_post_product', [$this, 'persistProductTypeTermFromRequest'], 999, 3);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminProductAssets']);
+        add_action('admin_notices', [$this, 'renderUnavailableBookingModeNotice']);
 
         add_action('woocommerce_product_after_variable_attributes', [$this, 'renderVariationFields'], 10, 3);
         add_action('woocommerce_save_product_variation', [$this, 'saveVariationFields'], 10, 2);
     }
 
+
+
+    public function renderUnavailableBookingModeNotice(): void
+    {
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        if (! $screen instanceof \WP_Screen || $screen->id !== 'product' || ! current_user_can('edit_products')) {
+            return;
+        }
+
+        $product_id = 0;
+        global $post;
+        if ($post instanceof \WP_Post && $post->post_type === 'product') {
+            $product_id = (int) $post->ID;
+        }
+
+        if ($product_id <= 0) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin context used only to locate the product being edited.
+            $product_id = isset($_GET['post']) ? absint(wp_unslash($_GET['post'])) : 0;
+        }
+
+        if ($product_id <= 0) {
+            return;
+        }
+
+        $product = wc_get_product($product_id);
+        if (! $product instanceof \WC_Product) {
+            return;
+        }
+
+        $missing_modes = [];
+        $resolution = $this->booking_mode_resolver->resolve($product_id, 0);
+        if ($resolution->hasExplicitAssignment() && ! $resolution->isAvailable()) {
+            $missing_modes[] = $resolution->bookingMode();
+        }
+
+        if ($product instanceof \WC_Product_Variable) {
+            foreach ($product->get_children() as $variation_id) {
+                $variation_resolution = $this->booking_mode_resolver->resolve($product_id, (int) $variation_id);
+                if ($variation_resolution->hasExplicitAssignment() && ! $variation_resolution->isAvailable()) {
+                    $missing_modes[] = $variation_resolution->bookingMode();
+                }
+            }
+        }
+
+        $missing_modes = array_values(array_unique(array_filter(array_map('sanitize_key', $missing_modes))));
+        if ($missing_modes === []) {
+            return;
+        }
+
+        echo '<div class="notice notice-error"><p>';
+        echo esc_html(
+            sprintf(
+                /* translators: %s: comma-separated booking mode identifiers. */
+                __('This booking product uses a booking mode that is not currently available: %s. Restore the add-on that provides this mode before accepting new bookings.', 'devagent-wbr-rentals-bookings'),
+                implode(', ', $missing_modes)
+            )
+        );
+        echo '</p></div>';
+    }
 
     /**
      * Enqueue product editor assets through WordPress APIs instead of printing

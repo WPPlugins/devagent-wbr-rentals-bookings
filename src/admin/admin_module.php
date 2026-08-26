@@ -752,6 +752,16 @@ final class AdminModule
                 'cta' => __('View add-on and buy license', 'devagent-wbr-rentals-bookings'),
                 'url' => 'https://devagent.es/devagent-wbr-dynamic-pricing',
             ],
+            [
+                'slug' => 'devagent-wbr-hourly-appointments',
+                'name' => __('DevAgent WBR — Hourly Bookings & Appointments', 'devagent-wbr-rentals-bookings'),
+                'badge' => __('PREMIUM ADD-ON', 'devagent-wbr-rentals-bookings'),
+                'description' => __('Accept hourly bookings and appointments with configurable schedules, time slots, duration and capacity for simple and variable booking products.', 'devagent-wbr-rentals-bookings'),
+                'license' => __('Annual license', 'devagent-wbr-rentals-bookings'),
+                'cta' => __('View add-on and buy license', 'devagent-wbr-rentals-bookings'),
+                'url' => 'https://devagent.es/devagent-wbr-hourly-appointments/',
+                'icon_url' => DEVAWBRENTBK_PLUGIN_URL . 'assets/images/admin/devawbrentbk-hourly-appointments.svg',
+            ],
         ];
     }
 
@@ -771,7 +781,14 @@ final class AdminModule
         $aria_label = sprintf(__('Learn more about %s', 'devagent-wbr-rentals-bookings'), $name);
 
         echo '<a class="devawbrentbk-available-addon-card" href="' . esc_url($url) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr($aria_label) . '">';
-        echo '<span class="devawbrentbk-available-addon-card__icon dashicons dashicons-chart-line" aria-hidden="true"></span>';
+
+        $icon_url = (string) ($addon['icon_url'] ?? '');
+        if ($icon_url !== '') {
+            echo '<span class="devawbrentbk-available-addon-card__icon devawbrentbk-available-addon-card__icon--image" aria-hidden="true"><img src="' . esc_url($icon_url) . '" alt="" /></span>';
+        } else {
+            echo '<span class="devawbrentbk-available-addon-card__icon dashicons dashicons-chart-line" aria-hidden="true"></span>';
+        }
+
         echo '<span class="devawbrentbk-available-addon-card__content">';
 
         $badge = (string) ($addon['badge'] ?? '');

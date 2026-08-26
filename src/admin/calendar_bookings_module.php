@@ -653,6 +653,17 @@ final class CalendarBookingsModule
                 continue;
             }
 
+            $calendar_day_context = [
+                'product_id' => $productId,
+                'variation_id' => $variationId,
+                'month' => $month,
+                'settings' => $settings,
+            ];
+            $filtered_day = apply_filters('devawbrentbk_calendar_day_data', $day, $calendar_day_context);
+            if (is_array($filtered_day)) {
+                $day = $filtered_day;
+            }
+
             $date = (string) ($day['date'] ?? '');
             $status = (string) ($day['status'] ?? 'available');
             $availableQty = $day['available_qty'] ?? null;
@@ -737,6 +748,8 @@ final class CalendarBookingsModule
             }
             echo '</td>';
             echo '</tr>';
+
+            do_action('devawbrentbk_calendar_day_row_after', $day, $calendar_day_context);
         }
 
         echo '</tbody></table>';

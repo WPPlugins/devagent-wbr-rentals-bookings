@@ -9,11 +9,22 @@ use Devawbrentbk\RentalsBookings\Admin\AdminRegistry;
 use Devawbrentbk\RentalsBookings\Admin\CalendarBookingsModule;
 use Devawbrentbk\RentalsBookings\Admin\ProductBookingModule;
 use Devawbrentbk\RentalsBookings\Api\AvailabilityRestController;
+use Devawbrentbk\RentalsBookings\BookingModes\BookingModeAssignment;
+use Devawbrentbk\RentalsBookings\BookingModes\BookingModeDefinition;
+use Devawbrentbk\RentalsBookings\BookingModes\BookingModeRegistry;
+use Devawbrentbk\RentalsBookings\BookingModes\BookingModeResolver;
+use Devawbrentbk\RentalsBookings\BookingModes\DateRange\DateRangeFrontendRenderer;
+use Devawbrentbk\RentalsBookings\BookingModes\DateRange\DateRangeItemPresenter;
+use Devawbrentbk\RentalsBookings\BookingModes\DateRange\DateRangeOrderPersistence;
+use Devawbrentbk\RentalsBookings\BookingModes\DateRange\DateRangePricingStrategy;
+use Devawbrentbk\RentalsBookings\BookingModes\DateRange\DateRangeRequestHandler;
 use Devawbrentbk\RentalsBookings\Contracts\AdminSurfaceContract;
 use Devawbrentbk\RentalsBookings\Contracts\ApiContract;
 use Devawbrentbk\RentalsBookings\Contracts\AvailabilityDomainContract;
 use Devawbrentbk\RentalsBookings\Contracts\AvailabilityServiceInterface;
 use Devawbrentbk\RentalsBookings\Contracts\BookingMetaContract;
+use Devawbrentbk\RentalsBookings\Contracts\BookingModeAssignmentInterface;
+use Devawbrentbk\RentalsBookings\Contracts\BookingModeResolverInterface;
 use Devawbrentbk\RentalsBookings\Contracts\BookingRepositoryInterface;
 use Devawbrentbk\RentalsBookings\Contracts\ExtensionContract;
 use Devawbrentbk\RentalsBookings\Contracts\FrontendExtensionContract;
@@ -80,6 +91,7 @@ final class Plugin
          */
         do_action('devawbrentbk_kernel_register_services', $container, $this);
 
+        $this->registerBookingModes($container);
         $this->container = $container;
 
         /** @var AvailabilityCacheInvalidator $availability_cache_invalidator */
@@ -134,6 +146,29 @@ final class Plugin
          */
     }
 
+    private function registerBookingModes(ServiceContainer $container): void
+    {
+        /** @var BookingModeRegistry $registry */
+        $registry = $container->get('booking_modes.registry');
+
+        $date_range = new BookingModeDefinition(
+            DateRangeRequestHandler::MODE,
+            $container->get('booking_modes.date_range.request_handler'),
+            $container->get('booking_modes.date_range.frontend_renderer'),
+            $container->get('booking_modes.date_range.pricing_strategy'),
+            $container->get('booking_modes.date_range.item_presenter'),
+            $container->get('booking_modes.date_range.order_persistence')
+        );
+        $registry->register(DateRangeRequestHandler::MODE, $date_range);
+
+        /**
+         * Register additional booking modes before frontend and purchase-flow
+         * modules are initialized. Add-ons must use neutral mode identifiers and
+         * the public contracts under Devawbrentbk\RentalsBookings\Contracts.
+         */
+        do_action('devawbrentbk_booking_modes_register', $registry, $container, $this);
+    }
+
     private function registerBaseServices(ServiceContainer $container): void
     {
         $container->set('plugin', $this);
@@ -147,6 +182,18 @@ final class Plugin
         $container->set('contracts.pricing_extension', PricingExtensionContract::definition());
         $container->set('extensions.registry', static fn (): array => Extensions::all());
         $container->set('admin.registry', static fn (): AdminRegistry => new AdminRegistry());
+        $container->set('booking_modes.registry', static fn (): BookingModeRegistry => new BookingModeRegistry());
+        $container->set(
+            'booking_modes.assignment',
+            static fn (): BookingModeAssignmentInterface => new BookingModeAssignment()
+        );
+        $container->set(
+            'booking_modes.resolver',
+            static fn (ServiceContainer $container): BookingModeResolverInterface => new BookingModeResolver(
+                $container->get('booking_modes.assignment'),
+                $container->get('booking_modes.registry')
+            )
+        );
         $container->set(
             'domain.effective_availability_settings_resolver',
             static fn (): EffectiveAvailabilitySettingsResolver => new EffectiveAvailabilitySettingsResolver()
@@ -185,6 +232,40 @@ final class Plugin
             )
         );
         $container->set(
+            'booking_modes.date_range.request_handler',
+            static fn (ServiceContainer $container): DateRangeRequestHandler => new DateRangeRequestHandler(
+                $container->get('services.booking_request_validator'),
+                $container->get('services.booking_meta_formatter')
+            )
+        );
+        $container->set(
+            'booking_modes.date_range.frontend_renderer',
+            static fn (ServiceContainer $container): DateRangeFrontendRenderer => new DateRangeFrontendRenderer(
+                $container->get('admin.module'),
+                $container->get('contracts.api'),
+                $container->get('domain.effective_availability_settings_resolver')
+            )
+        );
+        $container->set(
+            'booking_modes.date_range.pricing_strategy',
+            static fn (ServiceContainer $container): DateRangePricingStrategy => new DateRangePricingStrategy(
+                $container->get('services.pricing')
+            )
+        );
+        $container->set(
+            'booking_modes.date_range.item_presenter',
+            static fn (ServiceContainer $container): DateRangeItemPresenter => new DateRangeItemPresenter(
+                $container->get('services.booking_meta_formatter'),
+                array_keys($container->get('contracts.booking_meta')['meta_keys'] ?? [])
+            )
+        );
+        $container->set(
+            'booking_modes.date_range.order_persistence',
+            static fn (ServiceContainer $container): DateRangeOrderPersistence => new DateRangeOrderPersistence(
+                array_keys($container->get('contracts.booking_meta')['meta_keys'] ?? [])
+            )
+        );
+        $container->set(
             'infrastructure.availability_cache_invalidator',
             static fn (ServiceContainer $container): AvailabilityCacheInvalidator => new AvailabilityCacheInvalidator(
                 $container->get('infrastructure.availability_cache_store')
@@ -210,15 +291,16 @@ final class Plugin
             'admin.product_booking_module',
             static fn (ServiceContainer $container): ProductBookingModule => new ProductBookingModule(
                 $container->get('admin.module'),
-                $container->get('contracts.availability_domain')
+                $container->get('contracts.availability_domain'),
+                $container->get('booking_modes.resolver')
             )
         );
         $container->set(
             'frontend.booking_module',
             static fn (ServiceContainer $container): FrontendBookingModule => new FrontendBookingModule(
                 $container->get('admin.module'),
-                $container->get('contracts.api'),
-                $container->get('domain.effective_availability_settings_resolver')
+                $container->get('booking_modes.resolver'),
+                $container->get('booking_modes.registry')
             )
         );
         $container->set(
@@ -231,10 +313,8 @@ final class Plugin
         $container->set(
             'infrastructure.booking_purchase_flow_module',
             static fn (ServiceContainer $container): BookingPurchaseFlowModule => new BookingPurchaseFlowModule(
-                $container->get('services.booking_request_validator'),
-                $container->get('services.pricing'),
-                $container->get('services.booking_meta_formatter'),
-                $container->get('contracts.booking_meta')
+                $container->get('booking_modes.resolver'),
+                $container->get('booking_modes.registry')
             )
         );
     }

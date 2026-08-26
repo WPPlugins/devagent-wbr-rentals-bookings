@@ -180,3 +180,16 @@
         flex-direction: column;
     }
 }
+
+.devawbrentbk-available-addon-card__icon--image {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+}
+
+.devawbrentbk-available-addon-card__icon--image img {
+    display: block;
+    width: 54px;
+    height: 54px;
+}

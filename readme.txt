@@ -2,12 +2,12 @@
 Contributors: devagent
 Tags: woocommerce, booking, rental, woocommerce booking, rental booking
 Requires at least: 6.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
 WC tested up to: 10.9.1
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,18 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 == Changelog ==
 
+= 1.2.0 =
+* Added a neutral booking-mode architecture with `date_range` registered by the core and extension contracts for future custom temporal modes.
+* Added safe mode resolution for products and variations, including persistent mode assignment so unavailable add-ons never fall back silently to daily bookings.
+* Added mode-specific frontend rendering, request validation, cart/session handling, checkout revalidation, pricing, presentation and order persistence.
+* Kept the existing `date_range` markup, day/night units, availability REST contract and legacy extension hooks compatible with previous releases.
+* Isolated custom booking-mode payloads and pricing so DevAgent WBR — Dynamic Pricing continues to process date-range bookings only.
+* Added the neutral `devawbrentbk_booking_context_changed` JavaScript event while preserving `devawbrentbk_booking_selection_changed`.
+* Added neutral Calendar / Bookings extension hooks for per-day data and additional day-row output.
+* Added DevAgent WBR — Hourly Bookings & Appointments to the Available add-ons catalog with slug-based Installed / Available exclusion.
+* Added a dedicated local icon asset for the Hourly Bookings & Appointments commercial card.
+* Tested for compatibility with WordPress 7.1.
+
 = 1.1.1 =
 * Fixed frontend booking date summaries so month and date names use the current WordPress locale instead of the visitor's browser locale.
 * Audited the remaining booking date display paths to preserve WordPress-localized output in cart, checkout, orders, emails and the booking calendar.
@@ -128,6 +140,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds neutral booking-mode contracts for future hourly/appointment add-ons while preserving date-range bookings and Dynamic Pricing compatibility. Tested with WordPress 7.1.
 
 = 1.1.1 =
 Fixes locale-aware booking dates and calendar month controls, corrects the booking product type labels, updates Dynamic Pricing guidance, and improves blocked-date visibility.
