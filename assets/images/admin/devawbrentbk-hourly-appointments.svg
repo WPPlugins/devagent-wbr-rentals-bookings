@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Hourly bookings and appointments">
+  <rect x="7" y="10" width="50" height="45" rx="9" fill="#2271b1"/>
+  <path d="M17 7v10M47 7v10M8 23h48" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="38" r="11" fill="#fff"/>
+  <path d="M32 31v8l6 3" fill="none" stroke="#2271b1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -7,7 +7,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
 WC tested up to: 10.9.1
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,10 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 == Changelog ==
 
+= 1.2.1 =
+* Packaging fix: restores booking-mode files missing from the WordPress.org distribution.
+* No functional changes.
+
 = 1.2.0 =
 * Added a neutral booking-mode architecture with `date_range` registered by the core and extension contracts for future custom temporal modes.
 * Added safe mode resolution for products and variations, including persistent mode assignment so unavailable add-ons never fall back silently to daily bookings.
@@ -140,6 +144,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Fixes an incomplete WordPress.org package that could cause a fatal error on some installations. Updating is strongly recommended.
 
 = 1.2.0 =
 Adds neutral booking-mode contracts for future hourly/appointment add-ons while preserving date-range bookings and Dynamic Pricing compatibility. Tested with WordPress 7.1.
