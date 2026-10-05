@@ -4,105 +4,99 @@ declare(strict_types=1);
 
 namespace Devawbrentbk\RentalsBookings\Domain;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class BlackoutIndex
-{
-    /**
-     * @var array<string, array{date:string, blocked:bool, capacity_override:int|null}>
-     */
-    private array $entries;
+final class BlackoutIndex {
 
-    /**
-     * @param array<string, array{date:string, blocked:bool, capacity_override:int|null}> $entries
-     */
-    private function __construct(array $entries)
-    {
-        $this->entries = $entries;
-    }
+	/**
+	 * @var array<string, array{date:string, blocked:bool, capacity_override:int|null}>
+	 */
+	private array $entries;
 
-    public static function fromRaw(mixed $rawValue): self
-    {
-        if (! is_array($rawValue)) {
-            return new self([]);
-        }
+	/**
+	 * @param array<string, array{date:string, blocked:bool, capacity_override:int|null}> $entries
+	 */
+	private function __construct( array $entries ) {
+		$this->entries = $entries;
+	}
 
-        $entries = [];
-        foreach ($rawValue as $row) {
-            if (! is_array($row)) {
-                continue;
-            }
+	public static function fromRaw( mixed $rawValue ): self {
+		if ( ! is_array( $rawValue ) ) {
+			return new self( array() );
+		}
 
-            $date = isset($row['date']) ? sanitize_text_field((string) $row['date']) : '';
-            if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-                continue;
-            }
+		$entries = array();
+		foreach ( $rawValue as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
 
-            $type = isset($row['type']) ? sanitize_key((string) $row['type']) : '';
-            $hasCanonicalCapacityOverride = array_key_exists('capacity_override', $row)
-                && $row['capacity_override'] !== ''
-                && $row['capacity_override'] !== null;
-            $hasLegacyCapacityOverride = $type === 'capacity_override'
-                && array_key_exists('capacity', $row)
-                && $row['capacity'] !== ''
-                && $row['capacity'] !== null;
+			$date = isset( $row['date'] ) ? sanitize_text_field( (string) $row['date'] ) : '';
+			if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+				continue;
+			}
 
-            $capacityOverride = null;
-            if ($hasCanonicalCapacityOverride) {
-                $capacityOverride = max(0, absint($row['capacity_override']));
-            } elseif ($hasLegacyCapacityOverride) {
-                $capacityOverride = max(0, absint($row['capacity']));
-            }
+			$type                         = isset( $row['type'] ) ? sanitize_key( (string) $row['type'] ) : '';
+			$hasCanonicalCapacityOverride = array_key_exists( 'capacity_override', $row )
+				&& $row['capacity_override'] !== ''
+				&& $row['capacity_override'] !== null;
+			$hasLegacyCapacityOverride    = $type === 'capacity_override'
+				&& array_key_exists( 'capacity', $row )
+				&& $row['capacity'] !== ''
+				&& $row['capacity'] !== null;
 
-            $blocked = false;
-            if (array_key_exists('blocked', $row)) {
-                $blocked = ! empty($row['blocked']);
-            } elseif ($type === 'block') {
-                $blocked = true;
-            }
+			$capacityOverride = null;
+			if ( $hasCanonicalCapacityOverride ) {
+				$capacityOverride = max( 0, absint( $row['capacity_override'] ) );
+			} elseif ( $hasLegacyCapacityOverride ) {
+				$capacityOverride = max( 0, absint( $row['capacity'] ) );
+			}
 
-            $entries[$date] = [
-                'date' => $date,
-                'blocked' => $blocked,
-                'capacity_override' => $capacityOverride,
-            ];
-        }
+			$blocked = false;
+			if ( array_key_exists( 'blocked', $row ) ) {
+				$blocked = ! empty( $row['blocked'] );
+			} elseif ( $type === 'block' ) {
+				$blocked = true;
+			}
 
-        ksort($entries);
+			$entries[ $date ] = array(
+				'date'              => $date,
+				'blocked'           => $blocked,
+				'capacity_override' => $capacityOverride,
+			);
+		}
 
-        return new self($entries);
-    }
+		ksort( $entries );
 
-    public static function merge(self $parentIndex, self $variationIndex): self
-    {
-        $entries = $parentIndex->entries;
+		return new self( $entries );
+	}
 
-        foreach ($variationIndex->entries as $date => $entry) {
-            $entries[$date] = $entry;
-        }
+	public static function merge( self $parentIndex, self $variationIndex ): self {
+		$entries = $parentIndex->entries;
 
-        ksort($entries);
+		foreach ( $variationIndex->entries as $date => $entry ) {
+			$entries[ $date ] = $entry;
+		}
 
-        return new self($entries);
-    }
+		ksort( $entries );
 
-    public function isBlocked(string $date): bool
-    {
-        return isset($this->entries[$date]) ? (bool) $this->entries[$date]['blocked'] : false;
-    }
+		return new self( $entries );
+	}
 
-    public function capacityOverride(string $date): ?int
-    {
-        return $this->entries[$date]['capacity_override'] ?? null;
-    }
+	public function isBlocked( string $date ): bool {
+		return isset( $this->entries[ $date ] ) ? (bool) $this->entries[ $date ]['blocked'] : false;
+	}
 
-    /**
-     * @return array<string, array{date:string, blocked:bool, capacity_override:int|null}>
-     */
-    public function all(): array
-    {
-        return $this->entries;
-    }
+	public function capacityOverride( string $date ): ?int {
+		return $this->entries[ $date ]['capacity_override'] ?? null;
+	}
+
+	/**
+	 * @return array<string, array{date:string, blocked:bool, capacity_override:int|null}>
+	 */
+	public function all(): array {
+		return $this->entries;
+	}
 }

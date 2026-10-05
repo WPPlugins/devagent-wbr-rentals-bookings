@@ -6,75 +6,71 @@ namespace Devawbrentbk\RentalsBookings;
 
 use Devawbrentbk\RentalsBookings\Support\Compatibility;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class PluginBootstrap
-{
-    private static bool $booted = false;
+final class PluginBootstrap {
 
-    public static function boot(): void
-    {
-        if (self::$booted) {
-            return;
-        }
+	private static bool $booted = false;
 
-        self::$booted = true;
+	public static function boot(): void {
+		if ( self::$booted ) {
+			return;
+		}
 
-        register_activation_hook(
-            DEVAWBRENTBK_PLUGIN_FILE,
-            [self::class, 'onActivation']
-        );
+		self::$booted = true;
 
-        add_action('admin_notices', [self::class, 'renderCompatibilityNotice'], 1);
-        add_action('init', [self::class, 'load'], 0);
-    }
+		register_activation_hook(
+			DEVAWBRENTBK_PLUGIN_FILE,
+			array( self::class, 'onActivation' )
+		);
 
-    public static function onActivation(): void
-    {
-        $errors = Compatibility::errors(false);
+		add_action( 'admin_notices', array( self::class, 'renderCompatibilityNotice' ), 1 );
+		add_action( 'init', array( self::class, 'load' ), 0 );
+	}
 
-        if ($errors === []) {
-            return;
-        }
+	public static function onActivation(): void {
+		$errors = Compatibility::errors( false );
 
-        wp_die(
-            '<p><strong>' . esc_html('DevAgent WBR cannot be activated because the environment does not meet the minimum requirements.') . '</strong></p>'
-            . '<ul><li>' . implode('</li><li>', array_map('esc_html', $errors)) . '</li></ul>',
-            esc_html('Plugin activation failed'),
-            ['back_link' => true]
-        );
-    }
+		if ( $errors === array() ) {
+			return;
+		}
 
-    public static function load(): void
-    {
-        if (Compatibility::errors() !== []) {
-            return;
-        }
+		wp_die(
+			'<p><strong>' . esc_html( 'DevAgent WBR cannot be activated because the environment does not meet the minimum requirements.' ) . '</strong></p>'
+			. '<ul><li>' . implode( '</li><li>', array_map( 'esc_html', $errors ) ) . '</li></ul>',
+			esc_html( 'Plugin activation failed' ),
+			array( 'back_link' => true )
+		);
+	}
 
-        Plugin::instance()->init();
-    }
+	public static function load(): void {
+		if ( Compatibility::errors() !== array() ) {
+			return;
+		}
 
-    public static function renderCompatibilityNotice(): void
-    {
-        if (! current_user_can('activate_plugins')) {
-            return;
-        }
+		Plugin::instance()->init();
+	}
 
-        $errors = Compatibility::errors();
-        if ($errors === []) {
-            return;
-        }
+	public static function renderCompatibilityNotice(): void {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
 
-        echo '<div class="notice notice-error"><p><strong>'
-            . esc_html__('DevAgent WBR detected compatibility issues.', 'devagent-wbr-rentals-bookings')
-            . '</strong></p><ul>';
+		$errors = Compatibility::errors();
+		if ( $errors === array() ) {
+			return;
+		}
 
-        foreach ($errors as $error) {
-            echo '<li>' . esc_html($error) . '</li>';
-        }
+		echo '<div class="notice notice-error"><p><strong>'
+			. esc_html__( 'DevAgent WBR detected compatibility issues.', 'devagent-wbr-rentals-bookings' )
+			. '</strong></p><ul>';
 
-        echo '</ul></div>';
-    }
+		foreach ( $errors as $error ) {
+			echo '<li>' . esc_html( $error ) . '</li>';
+		}
+
+		echo '</ul></div>';
+	}
 }

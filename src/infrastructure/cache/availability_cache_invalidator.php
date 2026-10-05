@@ -4,205 +4,208 @@ declare(strict_types=1);
 
 namespace Devawbrentbk\RentalsBookings\Infrastructure\Cache;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class AvailabilityCacheInvalidator
-{
-    public function __construct(private AvailabilityCacheStore $cacheStore)
-    {
-    }
+final class AvailabilityCacheInvalidator {
 
-    public function init(): void
-    {
-        add_action('updated_option', [$this, 'onUpdatedOption'], 10, 3);
-        add_action('added_post_meta', [$this, 'onMetaChanged'], 10, 4);
-        add_action('updated_post_meta', [$this, 'onMetaChanged'], 10, 4);
-        add_action('deleted_post_meta', [$this, 'onMetaChanged'], 10, 4);
-        add_action('woocommerce_order_status_changed', [$this, 'onOrderStatusChanged'], 10, 4);
-        add_action('woocommerce_new_order_item', [$this, 'onOrderItemChanged'], 10, 3);
-        add_action('woocommerce_before_delete_order_item', [$this, 'onBeforeDeleteOrderItem'], 10, 1);
-        add_action('woocommerce_saved_order_items', [$this, 'onOrderItemsSaved'], 10, 2);
-        add_action('save_post_product', [$this, 'onProductSaved'], 10, 3);
-        add_action('save_post_product_variation', [$this, 'onProductSaved'], 10, 3);
-    }
+	public function __construct( private AvailabilityCacheStore $cacheStore ) {
+	}
 
-    public function onUpdatedOption(string $option, mixed $oldValue, mixed $value): void
-    {
-        if ($option !== 'devawbrentbk_settings') {
-            return;
-        }
+	public function init(): void {
+		add_action( 'updated_option', array( $this, 'onUpdatedOption' ), 10, 3 );
+		add_action( 'added_post_meta', array( $this, 'onMetaChanged' ), 10, 4 );
+		add_action( 'updated_post_meta', array( $this, 'onMetaChanged' ), 10, 4 );
+		add_action( 'deleted_post_meta', array( $this, 'onMetaChanged' ), 10, 4 );
+		add_action( 'woocommerce_order_status_changed', array( $this, 'onOrderStatusChanged' ), 10, 4 );
+		add_action( 'woocommerce_new_order_item', array( $this, 'onOrderItemChanged' ), 10, 3 );
+		add_action( 'woocommerce_before_delete_order_item', array( $this, 'onBeforeDeleteOrderItem' ), 10, 1 );
+		add_action( 'woocommerce_saved_order_items', array( $this, 'onOrderItemsSaved' ), 10, 2 );
+		add_action( 'save_post_product', array( $this, 'onProductSaved' ), 10, 3 );
+		add_action( 'save_post_product_variation', array( $this, 'onProductSaved' ), 10, 3 );
+	}
 
-        $this->cacheStore->invalidateAll();
-    }
+	public function onUpdatedOption( string $option, mixed $oldValue, mixed $value ): void {
+		unset( $oldValue, $value );
 
-    public function onMetaChanged(mixed $metaId, mixed $objectId, mixed $metaKey, mixed $metaValue): void
-    {
-        $normalizedMetaKey = is_string($metaKey) ? $metaKey : '';
-        if ($normalizedMetaKey === '' || ! str_starts_with($normalizedMetaKey, '_devawbrentbk_')) {
-            return;
-        }
+		if ( $option !== 'devawbrentbk_settings' ) {
+			return;
+		}
 
-        $normalizedObjectId = $this->normalizeObjectId($objectId, $metaId);
-        if ($normalizedObjectId <= 0) {
-            return;
-        }
+		$this->cacheStore->invalidateAll();
+	}
 
-        $postType = get_post_type($normalizedObjectId);
-        if (! in_array($postType, ['product', 'product_variation'], true)) {
-            return;
-        }
+	public function onMetaChanged( mixed $metaId, mixed $objectId, mixed $metaKey, mixed $metaValue ): void {
+		unset( $metaValue );
 
-        if ($postType === 'product_variation') {
-            $parentId = (int) wp_get_post_parent_id($normalizedObjectId);
-            if ($parentId > 0) {
-                $this->cacheStore->invalidateForProduct($parentId, $normalizedObjectId);
-            }
-            return;
-        }
+		$normalizedMetaKey = is_string( $metaKey ) ? $metaKey : '';
+		if ( $normalizedMetaKey === '' || ! str_starts_with( $normalizedMetaKey, '_devawbrentbk_' ) ) {
+			return;
+		}
 
-        $this->cacheStore->invalidateForProduct($normalizedObjectId);
-    }
+		$normalizedObjectId = $this->normalizeObjectId( $objectId, $metaId );
+		if ( $normalizedObjectId <= 0 ) {
+			return;
+		}
 
-    public function onOrderStatusChanged(int $orderId, string $from, string $to, \WC_Order $order): void
-    {
-        $blocked = $this->blockedStatuses();
-        $fromKey = str_starts_with($from, 'wc-') ? $from : 'wc-' . $from;
-        $toKey = str_starts_with($to, 'wc-') ? $to : 'wc-' . $to;
+		$postType = get_post_type( $normalizedObjectId );
+		if ( ! in_array( $postType, array( 'product', 'product_variation' ), true ) ) {
+			return;
+		}
 
-        if (! in_array($fromKey, $blocked, true) && ! in_array($toKey, $blocked, true)) {
-            return;
-        }
+		if ( $postType === 'product_variation' ) {
+			$parentId = (int) wp_get_post_parent_id( $normalizedObjectId );
+			if ( $parentId > 0 ) {
+				$this->cacheStore->invalidateForProduct( $parentId, $normalizedObjectId );
+			}
+			return;
+		}
 
-        $this->invalidateFromOrder($order);
-    }
+		$this->cacheStore->invalidateForProduct( $normalizedObjectId );
+	}
 
-    public function onOrderItemChanged(int $itemId, \WC_Order_Item $item, int $orderId): void
-    {
-        if (! $item instanceof \WC_Order_Item_Product) {
-            return;
-        }
+	public function onOrderStatusChanged( int $orderId, string $from, string $to, \WC_Order $order ): void {
+		$blocked = $this->blockedStatuses();
+		$fromKey = str_starts_with( $from, 'wc-' ) ? $from : 'wc-' . $from;
+		$toKey   = str_starts_with( $to, 'wc-' ) ? $to : 'wc-' . $to;
 
-        $this->invalidateFromOrderItem($item);
-    }
+		if ( ! in_array( $fromKey, $blocked, true ) && ! in_array( $toKey, $blocked, true ) ) {
+			return;
+		}
 
-    public function onBeforeDeleteOrderItem(int $itemId): void
-    {
-        $item = WC_Order_Factory::get_order_item($itemId);
-        if (! $item instanceof \WC_Order_Item_Product) {
-            return;
-        }
+		$this->invalidateFromOrder( $order );
+	}
 
-        $this->invalidateFromOrderItem($item);
-    }
+	public function onOrderItemChanged( int $itemId, \WC_Order_Item $item, int $orderId ): void {
+		unset( $orderId );
 
-    /**
-     * @param array<string, mixed> $items
-     */
-    public function onOrderItemsSaved(int $orderId, array $items): void
-    {
-        $order = wc_get_order($orderId);
-        if (! $order instanceof \WC_Order) {
-            return;
-        }
+		if ( ! $item instanceof \WC_Order_Item_Product ) {
+			return;
+		}
 
-        $this->invalidateFromOrder($order);
-    }
+		$this->invalidateFromOrderItem( $item );
+	}
 
-    public function onProductSaved(int $postId, \WP_Post $post, bool $update): void
-    {
-        if ($post->post_type === 'product_variation') {
-            $parentId = (int) wp_get_post_parent_id($postId);
-            if ($parentId > 0) {
-                $this->cacheStore->invalidateForProduct($parentId, $postId);
-            }
-            return;
-        }
+	public function onBeforeDeleteOrderItem( int $itemId ): void {
+		$item = WC_Order_Factory::get_order_item( $itemId );
+		if ( ! $item instanceof \WC_Order_Item_Product ) {
+			return;
+		}
 
-        $this->cacheStore->invalidateForProduct($postId);
-    }
+		$this->invalidateFromOrderItem( $item );
+	}
 
-    private function invalidateFromOrder(\WC_Order $order): void
-    {
-        foreach ($order->get_items('line_item') as $item) {
-            if (! $item instanceof \WC_Order_Item_Product) {
-                continue;
-            }
+	/**
+	 * @param array<string, mixed> $items
+	 */
+	public function onOrderItemsSaved( int $orderId, array $items ): void {
+		unset( $items );
 
-            $this->invalidateFromOrderItem($item);
-        }
-    }
+		$order = wc_get_order( $orderId );
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
 
-    private function invalidateFromOrderItem(\WC_Order_Item_Product $item): void
-    {
-        $productId = (int) $item->get_product_id();
-        $variationId = (int) $item->get_variation_id();
+		$this->invalidateFromOrder( $order );
+	}
 
-        if ($productId <= 0) {
-            return;
-        }
+	public function onProductSaved( int $postId, \WP_Post $post, bool $update ): void {
+		unset( $update );
 
-        $this->cacheStore->invalidateForProduct($productId, $variationId);
-    }
+		if ( $post->post_type === 'product_variation' ) {
+			$parentId = (int) wp_get_post_parent_id( $postId );
+			if ( $parentId > 0 ) {
+				$this->cacheStore->invalidateForProduct( $parentId, $postId );
+			}
+			return;
+		}
 
-    private function normalizeObjectId(mixed $objectId, mixed $metaId): int
-    {
-        if (is_scalar($objectId) && absint($objectId) > 0) {
-            return absint($objectId);
-        }
+		$this->cacheStore->invalidateForProduct( $postId );
+	}
 
-        if (is_array($metaId)) {
-            foreach ($metaId as $candidateMetaId) {
-                if (! is_scalar($candidateMetaId)) {
-                    continue;
-                }
+	private function invalidateFromOrder( \WC_Order $order ): void {
+		foreach ( $order->get_items( 'line_item' ) as $item ) {
+			if ( ! $item instanceof \WC_Order_Item_Product ) {
+				continue;
+			}
 
-                $meta = get_metadata_by_mid('post', absint($candidateMetaId));
-                if ($meta instanceof \stdClass && isset($meta->post_id)) {
-                    return absint($meta->post_id);
-                }
-            }
-        }
+			$this->invalidateFromOrderItem( $item );
+		}
+	}
 
-        if (is_scalar($metaId) && absint($metaId) > 0) {
-            $meta = get_metadata_by_mid('post', absint($metaId));
-            if ($meta instanceof \stdClass && isset($meta->post_id)) {
-                return absint($meta->post_id);
-            }
-        }
+	private function invalidateFromOrderItem( \WC_Order_Item_Product $item ): void {
+		$productId   = (int) $item->get_product_id();
+		$variationId = (int) $item->get_variation_id();
 
-        return 0;
-    }
+		if ( $productId <= 0 ) {
+			return;
+		}
 
-    /**
-     * @return string[]
-     */
-    private function blockedStatuses(): array
-    {
-        $settings = (array) get_option('devawbrentbk_settings', []);
-        $selected = isset($settings['blocked_order_statuses']) && is_array($settings['blocked_order_statuses'])
-            ? array_values(array_filter(array_map('sanitize_text_field', $settings['blocked_order_statuses'])))
-            : [];
+		$this->cacheStore->invalidateForProduct( $productId, $variationId );
+	}
 
-        $default = ['wc-processing', 'wc-on-hold', 'wc-completed'];
-        $statuses = $selected !== [] ? $selected : $default;
-        $statuses = apply_filters('devawbrentbk_blocked_order_statuses', $statuses);
+	private function normalizeObjectId( mixed $objectId, mixed $metaId ): int {
+		if ( is_scalar( $objectId ) && absint( $objectId ) > 0 ) {
+			return absint( $objectId );
+		}
 
-        if (! is_array($statuses) || $statuses === []) {
-            return $default;
-        }
+		if ( is_array( $metaId ) ) {
+			foreach ( $metaId as $candidateMetaId ) {
+				if ( ! is_scalar( $candidateMetaId ) ) {
+					continue;
+				}
 
-        return array_values(array_unique(array_filter(array_map(
-            static function (string $status): string {
-                $status = sanitize_text_field($status);
-                if ($status === '') {
-                    return '';
-                }
+				$meta = get_metadata_by_mid( 'post', absint( $candidateMetaId ) );
+				if ( $meta instanceof \stdClass && isset( $meta->post_id ) ) {
+					return absint( $meta->post_id );
+				}
+			}
+		}
 
-                return str_starts_with($status, 'wc-') ? $status : 'wc-' . $status;
-            },
-            $statuses
-        ))));
-    }
+		if ( is_scalar( $metaId ) && absint( $metaId ) > 0 ) {
+			$meta = get_metadata_by_mid( 'post', absint( $metaId ) );
+			if ( $meta instanceof \stdClass && isset( $meta->post_id ) ) {
+				return absint( $meta->post_id );
+			}
+		}
+
+		return 0;
+	}
+
+	/**
+	 * @return string[]
+	 */
+	private function blockedStatuses(): array {
+		$settings = (array) get_option( 'devawbrentbk_settings', array() );
+		$selected = isset( $settings['blocked_order_statuses'] ) && is_array( $settings['blocked_order_statuses'] )
+			? array_values( array_filter( array_map( 'sanitize_text_field', $settings['blocked_order_statuses'] ) ) )
+			: array();
+
+		$default  = array( 'wc-processing', 'wc-on-hold', 'wc-completed' );
+		$statuses = $selected !== array() ? $selected : $default;
+		$statuses = apply_filters( 'devawbrentbk_blocked_order_statuses', $statuses );
+
+		if ( ! is_array( $statuses ) || $statuses === array() ) {
+			return $default;
+		}
+
+		return array_values(
+			array_unique(
+				array_filter(
+					array_map(
+						static function ( string $status ): string {
+							$status = sanitize_text_field( $status );
+							if ( $status === '' ) {
+								return '';
+							}
+
+							return str_starts_with( $status, 'wc-' ) ? $status : 'wc-' . $status;
+						},
+						$statuses
+					)
+				)
+			)
+		);
+	}
 }

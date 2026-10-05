@@ -7,140 +7,142 @@ namespace Devawbrentbk\RentalsBookings\Infrastructure\Woocommerce;
 use Devawbrentbk\RentalsBookings\Contracts\BookingRepositoryInterface;
 use Devawbrentbk\RentalsBookings\Domain\BookingDateRange;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class OrderBookingRepository implements BookingRepositoryInterface
-{
-    /**
-     * @param array<string, mixed> $query
-     * @return array<int, array<string, mixed>>
-     */
-    public function findBookings(array $query = []): array
-    {
-        $productId = isset($query['product_id']) ? absint($query['product_id']) : 0;
-        $variationId = isset($query['variation_id']) ? absint($query['variation_id']) : 0;
-        $statuses = $this->blockedOrderStatuses();
+final class OrderBookingRepository implements BookingRepositoryInterface {
 
-        if ($productId <= 0) {
-            return [];
-        }
+	/**
+	 * @param array<string, mixed> $query
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function findBookings( array $query = array() ): array {
+		$productId   = isset( $query['product_id'] ) ? absint( $query['product_id'] ) : 0;
+		$variationId = isset( $query['variation_id'] ) ? absint( $query['variation_id'] ) : 0;
+		$statuses    = $this->blockedOrderStatuses();
 
-        $orders = wc_get_orders([
-            'limit' => -1,
-            'status' => $this->statusesForWooCommerceQuery($statuses),
-            'return' => 'objects',
-        ]);
+		if ( $productId <= 0 ) {
+			return array();
+		}
 
-        $bookings = [];
+		$orders = wc_get_orders(
+			array(
+				'limit'  => -1,
+				'status' => $this->statusesForWooCommerceQuery( $statuses ),
+				'return' => 'objects',
+			)
+		);
 
-        foreach ($orders as $order) {
-            if (! $order instanceof \WC_Order) {
-                continue;
-            }
+		$bookings = array();
 
-            foreach ($order->get_items('line_item') as $item) {
-                if (! $item instanceof \WC_Order_Item_Product) {
-                    continue;
-                }
+		foreach ( $orders as $order ) {
+			if ( ! $order instanceof \WC_Order ) {
+				continue;
+			}
 
-                $itemProductId = (int) $item->get_product_id();
-                $itemVariationId = (int) $item->get_variation_id();
+			foreach ( $order->get_items( 'line_item' ) as $item ) {
+				if ( ! $item instanceof \WC_Order_Item_Product ) {
+					continue;
+				}
 
-                if ($variationId > 0) {
-                    if ($itemVariationId !== $variationId) {
-                        continue;
-                    }
-                } elseif ($itemProductId !== $productId) {
-                    continue;
-                }
+				$itemProductId   = (int) $item->get_product_id();
+				$itemVariationId = (int) $item->get_variation_id();
 
-                $startDate = (string) $item->get_meta('_devawbrentbk_start_date', true);
-                $endDate = (string) $item->get_meta('_devawbrentbk_end_date', true);
-                $billingMode = (string) $item->get_meta('_devawbrentbk_billing_mode', true);
+				if ( $variationId > 0 ) {
+					if ( $itemVariationId !== $variationId ) {
+						continue;
+					}
+				} elseif ( $itemProductId !== $productId ) {
+					continue;
+				}
 
-                if ($startDate === '' || $endDate === '') {
-                    continue;
-                }
+				$startDate   = (string) $item->get_meta( '_devawbrentbk_start_date', true );
+				$endDate     = (string) $item->get_meta( '_devawbrentbk_end_date', true );
+				$billingMode = (string) $item->get_meta( '_devawbrentbk_billing_mode', true );
 
-                try {
-                    $range = BookingDateRange::fromStrings($startDate, $endDate, $billingMode);
-                } catch (\InvalidArgumentException) {
-                    continue;
-                }
+				if ( $startDate === '' || $endDate === '' ) {
+					continue;
+				}
 
-                $bufferBefore = 0;
-                $bufferAfter = 0;
-                $quantity = max(1, (int) $item->get_quantity());
+				try {
+					$range = BookingDateRange::fromStrings( $startDate, $endDate, $billingMode );
+				} catch ( \InvalidArgumentException ) {
+					continue;
+				}
 
-                $bookings[] = [
-                    'order_id' => $order->get_id(),
-                    'order_status' => $this->normalizeOrderStatus((string) $order->get_status()),
-                    'product_id' => $itemProductId,
-                    'variation_id' => $itemVariationId,
-                    'start_date' => $range->startDate(),
-                    'end_date' => $range->endDate(),
-                    'billing_mode' => $range->billingMode(),
-                    'units' => max(1, (int) $item->get_meta('_devawbrentbk_units', true) ?: $range->units()),
-                    'buffer_before' => $bufferBefore,
-                    'buffer_after' => $bufferAfter,
-                    'quantity' => $quantity,
-                    'occupied_dates' => $range->occupiedDates(),
-                    'buffered_dates' => $range->bufferedDates($bufferBefore, $bufferAfter),
-                    'affected_dates' => $range->affectedDates($bufferBefore, $bufferAfter),
-                ];
-            }
-        }
+				$bufferBefore = 0;
+				$bufferAfter  = 0;
+				$quantity     = max( 1, (int) $item->get_quantity() );
 
-        return $bookings;
-    }
+				$bookings[] = array(
+					'order_id'       => $order->get_id(),
+					'order_status'   => $this->normalizeOrderStatus( (string) $order->get_status() ),
+					'product_id'     => $itemProductId,
+					'variation_id'   => $itemVariationId,
+					'start_date'     => $range->startDate(),
+					'end_date'       => $range->endDate(),
+					'billing_mode'   => $range->billingMode(),
+					'units'          => max( 1, (int) $item->get_meta( '_devawbrentbk_units', true ) ?: $range->units() ),
+					'buffer_before'  => $bufferBefore,
+					'buffer_after'   => $bufferAfter,
+					'quantity'       => $quantity,
+					'occupied_dates' => $range->occupiedDates(),
+					'buffered_dates' => $range->bufferedDates( $bufferBefore, $bufferAfter ),
+					'affected_dates' => $range->affectedDates( $bufferBefore, $bufferAfter ),
+				);
+			}
+		}
 
-    /**
-     * @return string[]
-     */
-    private function blockedOrderStatuses(): array
-    {
-        $settings = (array) get_option('devawbrentbk_settings', []);
-        $selected = isset($settings['blocked_order_statuses']) && is_array($settings['blocked_order_statuses'])
-            ? array_values(array_filter(array_map('sanitize_text_field', $settings['blocked_order_statuses'])))
-            : [];
+		return $bookings;
+	}
 
-        $default = ['wc-processing', 'wc-on-hold', 'wc-completed'];
-        $statuses = $selected !== [] ? $selected : $default;
-        $statuses = apply_filters('devawbrentbk_blocked_order_statuses', $statuses);
+	/**
+	 * @return string[]
+	 */
+	private function blockedOrderStatuses(): array {
+		$settings = (array) get_option( 'devawbrentbk_settings', array() );
+		$selected = isset( $settings['blocked_order_statuses'] ) && is_array( $settings['blocked_order_statuses'] )
+			? array_values( array_filter( array_map( 'sanitize_text_field', $settings['blocked_order_statuses'] ) ) )
+			: array();
 
-        if (! is_array($statuses) || $statuses === []) {
-            return $default;
-        }
+		$default  = array( 'wc-processing', 'wc-on-hold', 'wc-completed' );
+		$statuses = $selected !== array() ? $selected : $default;
+		$statuses = apply_filters( 'devawbrentbk_blocked_order_statuses', $statuses );
 
-        $normalized = array_map([$this, 'normalizeOrderStatus'], $statuses);
+		if ( ! is_array( $statuses ) || $statuses === array() ) {
+			return $default;
+		}
 
-        return array_values(array_unique(array_filter($normalized)));
-    }
+		$normalized = array_map( array( $this, 'normalizeOrderStatus' ), $statuses );
 
-    /**
-     * @param string[] $statuses
-     * @return string[]
-     */
-    private function statusesForWooCommerceQuery(array $statuses): array
-    {
-        return array_values(array_unique(array_map(
-            static function (string $status): string {
-                return str_starts_with($status, 'wc-') ? substr($status, 3) : $status;
-            },
-            $statuses
-        )));
-    }
+		return array_values( array_unique( array_filter( $normalized ) ) );
+	}
 
-    private function normalizeOrderStatus(string $status): string
-    {
-        $status = sanitize_text_field($status);
+	/**
+	 * @param string[] $statuses
+	 * @return string[]
+	 */
+	private function statusesForWooCommerceQuery( array $statuses ): array {
+		return array_values(
+			array_unique(
+				array_map(
+					static function ( string $status ): string {
+						return str_starts_with( $status, 'wc-' ) ? substr( $status, 3 ) : $status;
+					},
+					$statuses
+				)
+			)
+		);
+	}
 
-        if ($status === '') {
-            return '';
-        }
+	private function normalizeOrderStatus( string $status ): string {
+		$status = sanitize_text_field( $status );
 
-        return str_starts_with($status, 'wc-') ? $status : 'wc-' . $status;
-    }
+		if ( $status === '' ) {
+			return '';
+		}
+
+		return str_starts_with( $status, 'wc-' ) ? $status : 'wc-' . $status;
+	}
 }

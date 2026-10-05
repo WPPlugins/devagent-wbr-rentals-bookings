@@ -9,171 +9,161 @@ use DatePeriod;
 use DateTimeImmutable;
 use DateTimeZone;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class BookingDateRange
-{
-    private DateTimeImmutable $start;
+final class BookingDateRange {
 
-    private DateTimeImmutable $end;
+	private DateTimeImmutable $start;
 
-    private string $billingMode;
+	private DateTimeImmutable $end;
 
-    private function __construct(DateTimeImmutable $start, DateTimeImmutable $end, string $billingMode)
-    {
-        $this->start = $start;
-        $this->end = $end;
-        $this->billingMode = $billingMode;
-    }
+	private string $billingMode;
 
-    public static function fromStrings(string $startDate, string $endDate, string $billingMode): self
-    {
-        $timezone = wp_timezone();
-        $start = self::parseDate($startDate, $timezone);
-        $end = self::parseDate($endDate, $timezone);
-        $billingMode = self::normalizeBillingMode($billingMode);
+	private function __construct( DateTimeImmutable $start, DateTimeImmutable $end, string $billingMode ) {
+		$this->start       = $start;
+		$this->end         = $end;
+		$this->billingMode = $billingMode;
+	}
 
-        if ($billingMode === 'night' && $start >= $end) {
-            throw new \InvalidArgumentException('Night bookings require start date before end date.');
-        }
+	public static function fromStrings( string $startDate, string $endDate, string $billingMode ): self {
+		$timezone    = wp_timezone();
+		$start       = self::parseDate( $startDate, $timezone );
+		$end         = self::parseDate( $endDate, $timezone );
+		$billingMode = self::normalizeBillingMode( $billingMode );
 
-        if ($billingMode === 'day' && $start > $end) {
-            throw new \InvalidArgumentException('Day bookings require start date before or equal to end date.');
-        }
+		if ( $billingMode === 'night' && $start >= $end ) {
+			throw new \InvalidArgumentException( 'Night bookings require start date before end date.' );
+		}
 
-        return new self($start, $end, $billingMode);
-    }
+		if ( $billingMode === 'day' && $start > $end ) {
+			throw new \InvalidArgumentException( 'Day bookings require start date before or equal to end date.' );
+		}
 
-    public function startDate(): string
-    {
-        return $this->start->format('Y-m-d');
-    }
+		return new self( $start, $end, $billingMode );
+	}
 
-    public function endDate(): string
-    {
-        return $this->end->format('Y-m-d');
-    }
+	public function startDate(): string {
+		return $this->start->format( 'Y-m-d' );
+	}
 
-    public function billingMode(): string
-    {
-        return $this->billingMode;
-    }
+	public function endDate(): string {
+		return $this->end->format( 'Y-m-d' );
+	}
 
-    public function units(): int
-    {
-        $diff = (int) $this->start->diff($this->end)->days;
+	public function billingMode(): string {
+		return $this->billingMode;
+	}
 
-        return $this->billingMode === 'day' ? $diff + 1 : $diff;
-    }
+	public function units(): int {
+		$diff = (int) $this->start->diff( $this->end )->days;
 
-    /**
-     * @return string[]
-     */
-    public function selectionDates(): array
-    {
-        return self::datesBetween($this->start, $this->end);
-    }
+		return $this->billingMode === 'day' ? $diff + 1 : $diff;
+	}
 
-    /**
-     * @return string[]
-     */
-    public function occupiedDates(): array
-    {
-        $lastOccupied = $this->lastOccupiedDate();
+	/**
+	 * @return string[]
+	 */
+	public function selectionDates(): array {
+		return self::datesBetween( $this->start, $this->end );
+	}
 
-        if ($lastOccupied < $this->start) {
-            return [];
-        }
+	/**
+	 * @return string[]
+	 */
+	public function occupiedDates(): array {
+		$lastOccupied = $this->lastOccupiedDate();
 
-        return self::datesBetween($this->start, $lastOccupied);
-    }
+		if ( $lastOccupied < $this->start ) {
+			return array();
+		}
 
-    /**
-     * @return string[]
-     */
-    public function bufferedDates(int $bufferBefore, int $bufferAfter): array
-    {
-        $dates = [];
-        $firstOccupied = $this->start;
-        $lastOccupied = $this->lastOccupiedDate();
+		return self::datesBetween( $this->start, $lastOccupied );
+	}
 
-        for ($index = 1; $index <= max(0, $bufferBefore); $index++) {
-            $dates[] = $firstOccupied->sub(new DateInterval('P' . $index . 'D'))->format('Y-m-d');
-        }
+	/**
+	 * @return string[]
+	 */
+	public function bufferedDates( int $bufferBefore, int $bufferAfter ): array {
+		$dates               = array();
+		$firstOccupied       = $this->start;
+		$lastOccupied        = $this->lastOccupiedDate();
+		$buffer_before_limit = max( 0, $bufferBefore );
+		$buffer_after_limit  = max( 0, $bufferAfter );
 
-        for ($index = 1; $index <= max(0, $bufferAfter); $index++) {
-            $dates[] = $lastOccupied->add(new DateInterval('P' . $index . 'D'))->format('Y-m-d');
-        }
+		for ( $index = 1; $index <= $buffer_before_limit; $index++ ) {
+			$dates[] = $firstOccupied->sub( new DateInterval( 'P' . $index . 'D' ) )->format( 'Y-m-d' );
+		}
 
-        return array_values(array_unique($dates));
-    }
+		for ( $index = 1; $index <= $buffer_after_limit; $index++ ) {
+			$dates[] = $lastOccupied->add( new DateInterval( 'P' . $index . 'D' ) )->format( 'Y-m-d' );
+		}
 
-    /**
-     * @return string[]
-     */
-    public function affectedDates(int $bufferBefore, int $bufferAfter): array
-    {
-        return array_values(array_unique(array_merge(
-            $this->occupiedDates(),
-            $this->bufferedDates($bufferBefore, $bufferAfter)
-        )));
-    }
+		return array_values( array_unique( $dates ) );
+	}
 
-    public function includesDate(string $date): bool
-    {
-        return in_array($date, $this->selectionDates(), true);
-    }
+	/**
+	 * @return string[]
+	 */
+	public function affectedDates( int $bufferBefore, int $bufferAfter ): array {
+		return array_values(
+			array_unique(
+				array_merge(
+					$this->occupiedDates(),
+					$this->bufferedDates( $bufferBefore, $bufferAfter )
+				)
+			)
+		);
+	}
 
-    public function occupiesDate(string $date): bool
-    {
-        return in_array($date, $this->occupiedDates(), true);
-    }
+	public function includesDate( string $date ): bool {
+		return in_array( $date, $this->selectionDates(), true );
+	}
 
-    /**
-     * @return string[]
-     */
-    public static function datesBetween(DateTimeImmutable $start, DateTimeImmutable $end): array
-    {
-        if ($end < $start) {
-            return [];
-        }
+	public function occupiesDate( string $date ): bool {
+		return in_array( $date, $this->occupiedDates(), true );
+	}
 
-        $period = new DatePeriod($start, new DateInterval('P1D'), $end->add(new DateInterval('P1D')));
-        $dates = [];
+	/**
+	 * @return string[]
+	 */
+	public static function datesBetween( DateTimeImmutable $start, DateTimeImmutable $end ): array {
+		if ( $end < $start ) {
+			return array();
+		}
 
-        foreach ($period as $date) {
-            $dates[] = $date->format('Y-m-d');
-        }
+		$period = new DatePeriod( $start, new DateInterval( 'P1D' ), $end->add( new DateInterval( 'P1D' ) ) );
+		$dates  = array();
 
-        return $dates;
-    }
+		foreach ( $period as $date ) {
+			$dates[] = $date->format( 'Y-m-d' );
+		}
 
-    private function lastOccupiedDate(): DateTimeImmutable
-    {
-        return $this->billingMode === 'night'
-            ? $this->end->sub(new DateInterval('P1D'))
-            : $this->end;
-    }
+		return $dates;
+	}
 
-    private static function parseDate(string $value, DateTimeZone $timezone): DateTimeImmutable
-    {
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $timezone);
-        if (! $date instanceof DateTimeImmutable || $date->format('Y-m-d') !== $value) {
-            throw new \InvalidArgumentException('Invalid booking date format.');
-        }
+	private function lastOccupiedDate(): DateTimeImmutable {
+		return $this->billingMode === 'night'
+			? $this->end->sub( new DateInterval( 'P1D' ) )
+			: $this->end;
+	}
 
-        return $date;
-    }
+	private static function parseDate( string $value, DateTimeZone $timezone ): DateTimeImmutable {
+		$date = DateTimeImmutable::createFromFormat( '!Y-m-d', $value, $timezone );
+		if ( ! $date instanceof DateTimeImmutable || $date->format( 'Y-m-d' ) !== $value ) {
+			throw new \InvalidArgumentException( 'Invalid booking date format.' );
+		}
 
-    private static function normalizeBillingMode(string $billingMode): string
-    {
-        $billingMode = strtolower(trim($billingMode));
-        if (! in_array($billingMode, ['day', 'night'], true)) {
-            return 'day';
-        }
+		return $date;
+	}
 
-        return $billingMode;
-    }
+	private static function normalizeBillingMode( string $billingMode ): string {
+		$billingMode = strtolower( trim( $billingMode ) );
+		if ( ! in_array( $billingMode, array( 'day', 'night' ), true ) ) {
+			return 'day';
+		}
+
+		return $billingMode;
+	}
 }

@@ -6,11 +6,11 @@ namespace Devawbrentbk\RentalsBookings\Contracts;
 
 use Devawbrentbk\RentalsBookings\BookingModes\BookingModeResolution;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-interface BookingModeResolverInterface
-{
-    public function resolve(int $product_id, int $variation_id = 0): BookingModeResolution;
+interface BookingModeResolverInterface {
+
+	public function resolve( int $product_id, int $variation_id = 0 ): BookingModeResolution;
 }

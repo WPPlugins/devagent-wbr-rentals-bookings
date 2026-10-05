@@ -6,23 +6,23 @@ namespace Devawbrentbk\RentalsBookings\Contracts;
 
 use Devawbrentbk\RentalsBookings\BookingModes\BookingValidationResult;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-interface BookingRequestHandlerInterface
-{
-    public function containsRequestData(): bool;
+interface BookingRequestHandlerInterface {
 
-    public function validateRequest(int $product_id, int $variation_id, int $quantity): BookingValidationResult;
+	public function containsRequestData(): bool;
 
-    /**
-     * @param array<string, mixed> $cart_item
-     */
-    public function revalidateCartItem(int $product_id, int $variation_id, int $quantity, array $cart_item): BookingValidationResult;
+	public function validateRequest( int $product_id, int $variation_id, int $quantity ): BookingValidationResult;
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function buildPayload(BookingValidationResult $result): array;
+	/**
+	 * @param array<string, mixed> $cart_item
+	 */
+	public function revalidateCartItem( int $product_id, int $variation_id, int $quantity, array $cart_item ): BookingValidationResult;
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function buildPayload( BookingValidationResult $result ): array;
 }

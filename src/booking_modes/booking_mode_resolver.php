@@ -7,29 +7,28 @@ namespace Devawbrentbk\RentalsBookings\BookingModes;
 use Devawbrentbk\RentalsBookings\Contracts\BookingModeAssignmentInterface;
 use Devawbrentbk\RentalsBookings\Contracts\BookingModeResolverInterface;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class BookingModeResolver implements BookingModeResolverInterface
-{
-    public const DEFAULT_MODE = 'date_range';
+final class BookingModeResolver implements BookingModeResolverInterface {
 
-    public function __construct(
-        private readonly BookingModeAssignmentInterface $assignment,
-        private readonly BookingModeRegistry $registry
-    ) {
-    }
+	public const DEFAULT_MODE = 'date_range';
 
-    public function resolve(int $product_id, int $variation_id = 0): BookingModeResolution
-    {
-        $assigned = $this->assignment->assignedMode($product_id, $variation_id);
-        $mode = $assigned ?? self::DEFAULT_MODE;
+	public function __construct(
+		private readonly BookingModeAssignmentInterface $assignment,
+		private readonly BookingModeRegistry $registry
+	) {
+	}
 
-        return new BookingModeResolution(
-            $mode,
-            $assigned !== null,
-            $this->registry->has($mode)
-        );
-    }
+	public function resolve( int $product_id, int $variation_id = 0 ): BookingModeResolution {
+		$assigned = $this->assignment->assignedMode( $product_id, $variation_id );
+		$mode     = $assigned ?? self::DEFAULT_MODE;
+
+		return new BookingModeResolution(
+			$mode,
+			$assigned !== null,
+			$this->registry->has( $mode )
+		);
+	}
 }

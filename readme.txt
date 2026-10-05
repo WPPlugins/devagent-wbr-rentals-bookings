@@ -2,12 +2,12 @@
 Contributors: devagent
 Tags: woocommerce, booking, rental, woocommerce booking, rental booking
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.1.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
-WC tested up to: 10.9.1
-Stable tag: 1.2.1
+WC tested up to: 11.1.2
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,14 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 == Changelog ==
 
+= 1.2.2 =
+* Validated runtime compatibility with WordPress 7.1.2 and WooCommerce 11.1.2 while retaining the existing minimum requirements.
+* Normalized the codebase against the DEVAGENT compatibility-safe WordPress Coding Standards profile without changing booking behavior or public contracts.
+* Preserved existing namespaced camelCase APIs, callback signatures, autoload paths, hooks, options, metadata and extension identifiers for backward compatibility.
+* Normalized uninstall formatting and array syntax without changing cleanup scope or data-retention behavior.
+* Precomputed loop bounds in calendar and booking-date helpers and explicitly marked required unused callback parameters.
+* No data migration is required.
+
 = 1.2.1 =
 * Packaging fix: restores booking-mode files missing from the WordPress.org distribution.
 * No functional changes.
@@ -144,6 +152,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Maintenance release that normalizes coding standards while preserving the public API, booking behavior and add-on compatibility of 1.2.1. Validated with WordPress 7.1.2 and WooCommerce 11.1.2.
 
 = 1.2.1 =
 Fixes an incomplete WordPress.org package that could cause a fatal error on some installations. Updating is strongly recommended.

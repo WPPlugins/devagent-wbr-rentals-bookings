@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Devawbrentbk\RentalsBookings\Contracts;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-interface BookingPricingStrategyInterface
-{
-    /**
-     * @param array<string, mixed> $context
-     */
-    public function calculate(float $base_price, array $context): float;
+interface BookingPricingStrategyInterface {
+
+	/**
+	 * @param array<string, mixed> $context
+	 */
+	public function calculate( float $base_price, array $context ): float;
 }

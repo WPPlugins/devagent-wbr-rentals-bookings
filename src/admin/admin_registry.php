@@ -4,253 +4,240 @@ declare(strict_types=1);
 
 namespace Devawbrentbk\RentalsBookings\Admin;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class AdminRegistry
-{
-    /**
-     * @var array<string, array<string, array<string, mixed>>>
-     */
-    private array $nodes = [
-        'menus' => [],
-        'submenus' => [],
-        'tabs' => [],
-        'sections' => [],
-        'settings_groups' => [],
-        'fields' => [],
-        'commands' => [],
-        'renderable_blocks' => [],
-        'admin_assets' => [],
-        'premium_placeholders' => [],
-        'addon_hooks' => [],
-    ];
+final class AdminRegistry {
 
-    public function add(string $type, string $id, array $definition): void
-    {
-        $this->assertTypeExists($type);
-        $id = $this->normalizeRequiredIdentifier($id, 'Admin registry node ID');
-        $this->nodes[$type][$id] = $this->normalizeNode($type, $id, $definition);
-    }
+	/**
+	 * @var array<string, array<string, array<string, mixed>>>
+	 */
+	private array $nodes = array(
+		'menus'                => array(),
+		'submenus'             => array(),
+		'tabs'                 => array(),
+		'sections'             => array(),
+		'settings_groups'      => array(),
+		'fields'               => array(),
+		'commands'             => array(),
+		'renderable_blocks'    => array(),
+		'admin_assets'         => array(),
+		'premium_placeholders' => array(),
+		'addon_hooks'          => array(),
+	);
 
-    public function remove(string $type, string $id): void
-    {
-        $this->assertTypeExists($type);
-        $id = $this->normalizeRequiredIdentifier($id, 'Admin registry node ID');
-        unset($this->nodes[$type][$id]);
-    }
+	public function add( string $type, string $id, array $definition ): void {
+		$this->assertTypeExists( $type );
+		$id                          = $this->normalizeRequiredIdentifier( $id, 'Admin registry node ID' );
+		$this->nodes[ $type ][ $id ] = $this->normalizeNode( $type, $id, $definition );
+	}
 
-    public function replace(string $type, string $id, array $definition): void
-    {
-        $this->assertTypeExists($type);
-        $id = $this->normalizeRequiredIdentifier($id, 'Admin registry node ID');
+	public function remove( string $type, string $id ): void {
+		$this->assertTypeExists( $type );
+		$id = $this->normalizeRequiredIdentifier( $id, 'Admin registry node ID' );
+		unset( $this->nodes[ $type ][ $id ] );
+	}
 
-        if (! isset($this->nodes[$type][$id])) {
-            throw new \InvalidArgumentException(sprintf('Admin node "%s" of type "%s" is not registered.', esc_html($id), esc_html($type)));
-        }
+	public function replace( string $type, string $id, array $definition ): void {
+		$this->assertTypeExists( $type );
+		$id = $this->normalizeRequiredIdentifier( $id, 'Admin registry node ID' );
 
-        $this->nodes[$type][$id] = $this->normalizeNode($type, $id, $definition);
-    }
+		if ( ! isset( $this->nodes[ $type ][ $id ] ) ) {
+			throw new \InvalidArgumentException( sprintf( 'Admin node "%s" of type "%s" is not registered.', esc_html( $id ), esc_html( $type ) ) );
+		}
 
-    public function reorder(string $type, array $ordered_ids): void
-    {
-        $this->assertTypeExists($type);
+		$this->nodes[ $type ][ $id ] = $this->normalizeNode( $type, $id, $definition );
+	}
 
-        $reordered = [];
-        foreach ($ordered_ids as $id) {
-            if (! is_string($id) || ! $this->isValidIdentifier($id)) {
-                continue;
-            }
+	public function reorder( string $type, array $ordered_ids ): void {
+		$this->assertTypeExists( $type );
 
-            if (isset($this->nodes[$type][$id])) {
-                $reordered[$id] = $this->nodes[$type][$id];
-            }
-        }
+		$reordered = array();
+		foreach ( $ordered_ids as $id ) {
+			if ( ! is_string( $id ) || ! $this->isValidIdentifier( $id ) ) {
+				continue;
+			}
 
-        foreach ($this->nodes[$type] as $id => $definition) {
-            if (! isset($reordered[$id])) {
-                $reordered[$id] = $definition;
-            }
-        }
+			if ( isset( $this->nodes[ $type ][ $id ] ) ) {
+				$reordered[ $id ] = $this->nodes[ $type ][ $id ];
+			}
+		}
 
-        $this->nodes[$type] = $reordered;
-    }
+		foreach ( $this->nodes[ $type ] as $id => $definition ) {
+			if ( ! isset( $reordered[ $id ] ) ) {
+				$reordered[ $id ] = $definition;
+			}
+		}
 
-    public function hide(string $type, string $id): void
-    {
-        $this->setVisibility($type, $id, false);
-    }
+		$this->nodes[ $type ] = $reordered;
+	}
 
-    public function show(string $type, string $id): void
-    {
-        $this->setVisibility($type, $id, true);
-    }
+	public function hide( string $type, string $id ): void {
+		$this->setVisibility( $type, $id, false );
+	}
 
-    public function disablePlaceholder(string $id): void
-    {
-        $id = $this->normalizeRequiredIdentifier($id, 'Premium placeholder ID');
+	public function show( string $type, string $id ): void {
+		$this->setVisibility( $type, $id, true );
+	}
 
-        if (! isset($this->nodes['premium_placeholders'][$id])) {
-            throw new \InvalidArgumentException(sprintf('Premium placeholder "%s" is not registered.', esc_html($id)));
-        }
+	public function disablePlaceholder( string $id ): void {
+		$id = $this->normalizeRequiredIdentifier( $id, 'Premium placeholder ID' );
 
-        $this->nodes['premium_placeholders'][$id]['enabled'] = false;
-    }
+		if ( ! isset( $this->nodes['premium_placeholders'][ $id ] ) ) {
+			throw new \InvalidArgumentException( sprintf( 'Premium placeholder "%s" is not registered.', esc_html( $id ) ) );
+		}
 
-    public function get(string $type, string $id): ?array
-    {
-        $this->assertTypeExists($type);
+		$this->nodes['premium_placeholders'][ $id ]['enabled'] = false;
+	}
 
-        if (! $this->isValidIdentifier($id)) {
-            return null;
-        }
+	public function get( string $type, string $id ): ?array {
+		$this->assertTypeExists( $type );
 
-        return $this->nodes[$type][$id] ?? null;
-    }
+		if ( ! $this->isValidIdentifier( $id ) ) {
+			return null;
+		}
 
-    /**
-     * @return array<string, array<string, array<string, mixed>>>
-     */
-    public function all(): array
-    {
-        return $this->nodes;
-    }
+		return $this->nodes[ $type ][ $id ] ?? null;
+	}
 
-    /**
-     * @return array<string, array<string, mixed>>
-     */
-    public function allOfType(string $type): array
-    {
-        $this->assertTypeExists($type);
-        return $this->nodes[$type];
-    }
+	/**
+	 * @return array<string, array<string, array<string, mixed>>>
+	 */
+	public function all(): array {
+		return $this->nodes;
+	}
 
-    private function assertTypeExists(string $type): void
-    {
-        if (! array_key_exists($type, $this->nodes)) {
-            throw new \InvalidArgumentException(sprintf('Unknown admin registry node type "%s".', esc_html($type)));
-        }
-    }
+	/**
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function allOfType( string $type ): array {
+		$this->assertTypeExists( $type );
+		return $this->nodes[ $type ];
+	}
 
-    /**
-     * @param array<string, mixed> $definition
-     * @return array<string, mixed>
-     */
-    private function normalizeNode(string $type, string $id, array $definition): array
-    {
-        $definition['id'] = $id;
-        $definition['visible'] = $this->normalizeBoolean($definition['visible'] ?? true, true);
-        $definition['enabled'] = $this->normalizeBoolean($definition['enabled'] ?? true, true);
+	private function assertTypeExists( string $type ): void {
+		if ( ! array_key_exists( $type, $this->nodes ) ) {
+			throw new \InvalidArgumentException( sprintf( 'Unknown admin registry node type "%s".', esc_html( $type ) ) );
+		}
+	}
 
-        if (array_key_exists('priority', $definition)) {
-            $definition['priority'] = (int) $definition['priority'];
-        }
+	/**
+	 * @param array<string, mixed> $definition
+	 * @return array<string, mixed>
+	 */
+	private function normalizeNode( string $type, string $id, array $definition ): array {
+		$definition['id']      = $id;
+		$definition['visible'] = $this->normalizeBoolean( $definition['visible'] ?? true, true );
+		$definition['enabled'] = $this->normalizeBoolean( $definition['enabled'] ?? true, true );
 
-        if (array_key_exists('capability', $definition)) {
-            $definition['capability'] = sanitize_key((string) $definition['capability']);
-        }
+		if ( array_key_exists( 'priority', $definition ) ) {
+			$definition['priority'] = (int) $definition['priority'];
+		}
 
-        foreach (['page_id', 'tab_id', 'section_id', 'parent', 'settings_group'] as $identifier_key) {
-            if (array_key_exists($identifier_key, $definition)) {
-                $definition[$identifier_key] = $this->normalizeOptionalIdentifier($definition[$identifier_key]);
-            }
-        }
+		if ( array_key_exists( 'capability', $definition ) ) {
+			$definition['capability'] = sanitize_key( (string) $definition['capability'] );
+		}
 
-        foreach (['menu_slug', 'slug', 'option_group'] as $slug_key) {
-            if (array_key_exists($slug_key, $definition)) {
-                $definition[$slug_key] = sanitize_key((string) $definition[$slug_key]);
-            }
-        }
+		foreach ( array( 'page_id', 'tab_id', 'section_id', 'parent', 'settings_group' ) as $identifier_key ) {
+			if ( array_key_exists( $identifier_key, $definition ) ) {
+				$definition[ $identifier_key ] = $this->normalizeOptionalIdentifier( $definition[ $identifier_key ] );
+			}
+		}
 
-        if ($type === 'tabs') {
-            $render_mode = sanitize_key((string) ($definition['render_mode'] ?? 'blocks'));
-            $definition['render_mode'] = in_array($render_mode, ['core', 'callback', 'blocks'], true)
-                ? $render_mode
-                : 'blocks';
+		foreach ( array( 'menu_slug', 'slug', 'option_group' ) as $slug_key ) {
+			if ( array_key_exists( $slug_key, $definition ) ) {
+				$definition[ $slug_key ] = sanitize_key( (string) $definition[ $slug_key ] );
+			}
+		}
 
-            $form = isset($definition['form']) && is_array($definition['form']) ? $definition['form'] : [];
-            $definition['form'] = [
-                'enabled' => $this->normalizeBoolean($form['enabled'] ?? false, false),
-                'option_group' => sanitize_key((string) ($form['option_group'] ?? '')),
-                'submit_label' => sanitize_text_field((string) ($form['submit_label'] ?? '')),
-            ];
-        }
+		if ( $type === 'tabs' ) {
+			$render_mode               = sanitize_key( (string) ( $definition['render_mode'] ?? 'blocks' ) );
+			$definition['render_mode'] = in_array( $render_mode, array( 'core', 'callback', 'blocks' ), true )
+				? $render_mode
+				: 'blocks';
 
-        if (array_key_exists('renderer', $definition) && ! is_callable($definition['renderer'])) {
-            $definition['renderer'] = null;
-        }
+			$form               = isset( $definition['form'] ) && is_array( $definition['form'] ) ? $definition['form'] : array();
+			$definition['form'] = array(
+				'enabled'      => $this->normalizeBoolean( $form['enabled'] ?? false, false ),
+				'option_group' => sanitize_key( (string) ( $form['option_group'] ?? '' ) ),
+				'submit_label' => sanitize_text_field( (string) ( $form['submit_label'] ?? '' ) ),
+			);
+		}
 
-        if (array_key_exists('callback', $definition) && ! is_callable($definition['callback'])) {
-            $definition['callback'] = null;
-        }
+		if ( array_key_exists( 'renderer', $definition ) && ! is_callable( $definition['renderer'] ) ) {
+			$definition['renderer'] = null;
+		}
 
-        if (array_key_exists('screen_ids', $definition)) {
-            $screen_ids = is_array($definition['screen_ids']) ? $definition['screen_ids'] : [];
-            $definition['screen_ids'] = array_values(array_filter(array_map(
-                static fn (mixed $screen_id): string => sanitize_key((string) $screen_id),
-                $screen_ids
-            )));
-        }
+		if ( array_key_exists( 'callback', $definition ) && ! is_callable( $definition['callback'] ) ) {
+			$definition['callback'] = null;
+		}
 
-        return $definition;
-    }
+		if ( array_key_exists( 'screen_ids', $definition ) ) {
+			$screen_ids               = is_array( $definition['screen_ids'] ) ? $definition['screen_ids'] : array();
+			$definition['screen_ids'] = array_values(
+				array_filter(
+					array_map(
+						static fn ( mixed $screen_id ): string => sanitize_key( (string) $screen_id ),
+						$screen_ids
+					)
+				)
+			);
+		}
 
-    private function setVisibility(string $type, string $id, bool $visible): void
-    {
-        $this->assertTypeExists($type);
-        $id = $this->normalizeRequiredIdentifier($id, 'Admin registry node ID');
+		return $definition;
+	}
 
-        if (! isset($this->nodes[$type][$id])) {
-            throw new \InvalidArgumentException(sprintf('Admin node "%s" of type "%s" is not registered.', esc_html($id), esc_html($type)));
-        }
+	private function setVisibility( string $type, string $id, bool $visible ): void {
+		$this->assertTypeExists( $type );
+		$id = $this->normalizeRequiredIdentifier( $id, 'Admin registry node ID' );
 
-        $this->nodes[$type][$id]['visible'] = $visible;
-    }
+		if ( ! isset( $this->nodes[ $type ][ $id ] ) ) {
+			throw new \InvalidArgumentException( sprintf( 'Admin node "%s" of type "%s" is not registered.', esc_html( $id ), esc_html( $type ) ) );
+		}
 
-    private function normalizeRequiredIdentifier(string $value, string $label): string
-    {
-        $value = trim($value);
+		$this->nodes[ $type ][ $id ]['visible'] = $visible;
+	}
 
-        if (! $this->isValidIdentifier($value)) {
-            throw new \InvalidArgumentException(sprintf('%s "%s" is invalid.', esc_html($label), esc_html($value)));
-        }
+	private function normalizeRequiredIdentifier( string $value, string $label ): string {
+		$value = trim( $value );
 
-        return $value;
-    }
+		if ( ! $this->isValidIdentifier( $value ) ) {
+			throw new \InvalidArgumentException( sprintf( '%s "%s" is invalid.', esc_html( $label ), esc_html( $value ) ) );
+		}
 
-    private function normalizeOptionalIdentifier(mixed $value): string
-    {
-        $value = trim(sanitize_text_field((string) $value));
-        return $this->isValidIdentifier($value) ? $value : '';
-    }
+		return $value;
+	}
 
-    private function isValidIdentifier(string $value): bool
-    {
-        return $value !== '' && preg_match('/^[A-Za-z0-9._-]+$/', $value) === 1;
-    }
+	private function normalizeOptionalIdentifier( mixed $value ): string {
+		$value = trim( sanitize_text_field( (string) $value ) );
+		return $this->isValidIdentifier( $value ) ? $value : '';
+	}
 
-    private function normalizeBoolean(mixed $value, bool $default): bool
-    {
-        if (is_bool($value)) {
-            return $value;
-        }
+	private function isValidIdentifier( string $value ): bool {
+		return $value !== '' && preg_match( '/^[A-Za-z0-9._-]+$/', $value ) === 1;
+	}
 
-        if (is_int($value) || is_float($value)) {
-            return (bool) $value;
-        }
+	private function normalizeBoolean( mixed $value, bool $default ): bool {
+		if ( is_bool( $value ) ) {
+			return $value;
+		}
 
-        if (is_string($value)) {
-            $normalized = strtolower(trim($value));
-            if (in_array($normalized, ['1', 'true', 'yes', 'on'], true)) {
-                return true;
-            }
+		if ( is_int( $value ) || is_float( $value ) ) {
+			return (bool) $value;
+		}
 
-            if (in_array($normalized, ['0', 'false', 'no', 'off', ''], true)) {
-                return false;
-            }
-        }
+		if ( is_string( $value ) ) {
+			$normalized = strtolower( trim( $value ) );
+			if ( in_array( $normalized, array( '1', 'true', 'yes', 'on' ), true ) ) {
+				return true;
+			}
 
-        return $default;
-    }
+			if ( in_array( $normalized, array( '0', 'false', 'no', 'off', '' ), true ) ) {
+				return false;
+			}
+		}
+
+		return $default;
+	}
 }

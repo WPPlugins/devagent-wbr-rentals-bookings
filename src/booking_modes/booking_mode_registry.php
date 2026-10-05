@@ -4,55 +4,49 @@ declare(strict_types=1);
 
 namespace Devawbrentbk\RentalsBookings\BookingModes;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class BookingModeRegistry
-{
-    /** @var array<string, BookingModeDefinition> */
-    private array $definitions = [];
+final class BookingModeRegistry {
 
-    public function register(string $booking_mode, BookingModeDefinition $definition): bool
-    {
-        if ($booking_mode !== sanitize_key($booking_mode) || ! self::isValidId($booking_mode) || $definition->id() !== $booking_mode || isset($this->definitions[$booking_mode])) {
-            return false;
-        }
+	/** @var array<string, BookingModeDefinition> */
+	private array $definitions = array();
 
-        $this->definitions[$booking_mode] = $definition;
+	public function register( string $booking_mode, BookingModeDefinition $definition ): bool {
+		if ( $booking_mode !== sanitize_key( $booking_mode ) || ! self::isValidId( $booking_mode ) || $definition->id() !== $booking_mode || isset( $this->definitions[ $booking_mode ] ) ) {
+			return false;
+		}
 
-        return true;
-    }
+		$this->definitions[ $booking_mode ] = $definition;
 
-    public function replace(string $booking_mode, BookingModeDefinition $definition): bool
-    {
-        if ($booking_mode !== sanitize_key($booking_mode) || ! self::isValidId($booking_mode) || $definition->id() !== $booking_mode || ! isset($this->definitions[$booking_mode])) {
-            return false;
-        }
+		return true;
+	}
 
-        $this->definitions[$booking_mode] = $definition;
+	public function replace( string $booking_mode, BookingModeDefinition $definition ): bool {
+		if ( $booking_mode !== sanitize_key( $booking_mode ) || ! self::isValidId( $booking_mode ) || $definition->id() !== $booking_mode || ! isset( $this->definitions[ $booking_mode ] ) ) {
+			return false;
+		}
 
-        return true;
-    }
+		$this->definitions[ $booking_mode ] = $definition;
 
-    public function has(string $booking_mode): bool
-    {
-        return self::isValidId($booking_mode) && isset($this->definitions[$booking_mode]);
-    }
+		return true;
+	}
 
-    public function get(string $booking_mode): ?BookingModeDefinition
-    {
-        return self::isValidId($booking_mode) ? ($this->definitions[$booking_mode] ?? null) : null;
-    }
+	public function has( string $booking_mode ): bool {
+		return self::isValidId( $booking_mode ) && isset( $this->definitions[ $booking_mode ] );
+	}
 
-    /** @return array<string, BookingModeDefinition> */
-    public function all(): array
-    {
-        return $this->definitions;
-    }
+	public function get( string $booking_mode ): ?BookingModeDefinition {
+		return self::isValidId( $booking_mode ) ? ( $this->definitions[ $booking_mode ] ?? null ) : null;
+	}
 
-    public static function isValidId(string $booking_mode): bool
-    {
-        return preg_match('/^[a-z][a-z0-9_]{1,63}$/', $booking_mode) === 1;
-    }
+	/** @return array<string, BookingModeDefinition> */
+	public function all(): array {
+		return $this->definitions;
+	}
+
+	public static function isValidId( string $booking_mode ): bool {
+		return preg_match( '/^[a-z][a-z0-9_]{1,63}$/', $booking_mode ) === 1;
+	}
 }

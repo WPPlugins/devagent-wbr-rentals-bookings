@@ -4,112 +4,105 @@ declare(strict_types=1);
 
 namespace Devawbrentbk\RentalsBookings\Domain;
 
-if (! defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-final class EffectiveAvailabilitySettingsResolver
-{
-    /**
-     * Backward-compatible alias for older frontend code paths.
-     *
-     * @return array<string, mixed>
-     */
-    public function resolveForProduct(int $productId, int $variationId = 0): array
-    {
-        return $this->resolve($productId, $variationId);
-    }
+final class EffectiveAvailabilitySettingsResolver {
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function resolve(int $productId, int $variationId = 0): array
-    {
-        $siteSettings = (array) get_option('devawbrentbk_settings', []);
-        $targetId = $variationId > 0 ? $variationId : $productId;
+	/**
+	 * Backward-compatible alias for older frontend code paths.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function resolveForProduct( int $productId, int $variationId = 0 ): array {
+		return $this->resolve( $productId, $variationId );
+	}
 
-        $billingMode = $this->normalizeBillingMode($this->siteString($siteSettings, 'billing_mode', 'day'));
-        $defaultMinUnits = $this->siteInt($siteSettings, 'default_min_units', 1, 1);
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function resolve( int $productId, int $variationId = 0 ): array {
+		$siteSettings = (array) get_option( 'devawbrentbk_settings', array() );
+		$targetId     = $variationId > 0 ? $variationId : $productId;
 
-        $capacityPerDay = $this->metaIntWithInheritance($productId, $variationId, '_devawbrentbk_capacity_per_day', 1, 1);
-        $minUnits = $this->metaIntWithInheritance($productId, $variationId, '_devawbrentbk_min_units', $defaultMinUnits, 1);
+		$billingMode     = $this->normalizeBillingMode( $this->siteString( $siteSettings, 'billing_mode', 'day' ) );
+		$defaultMinUnits = $this->siteInt( $siteSettings, 'default_min_units', 1, 1 );
 
-        $parentBlackouts = BlackoutIndex::fromRaw(get_post_meta($productId, '_devawbrentbk_blackouts', true));
-        $variationBlackouts = $variationId > 0
-            ? BlackoutIndex::fromRaw(get_post_meta($variationId, '_devawbrentbk_blackouts', true))
-            : BlackoutIndex::fromRaw([]);
+		$capacityPerDay = $this->metaIntWithInheritance( $productId, $variationId, '_devawbrentbk_capacity_per_day', 1, 1 );
+		$minUnits       = $this->metaIntWithInheritance( $productId, $variationId, '_devawbrentbk_min_units', $defaultMinUnits, 1 );
 
-        $blackouts = BlackoutIndex::merge($parentBlackouts, $variationBlackouts);
-        $effectiveCapacity = max(1, $capacityPerDay);
+		$parentBlackouts    = BlackoutIndex::fromRaw( get_post_meta( $productId, '_devawbrentbk_blackouts', true ) );
+		$variationBlackouts = $variationId > 0
+			? BlackoutIndex::fromRaw( get_post_meta( $variationId, '_devawbrentbk_blackouts', true ) )
+			: BlackoutIndex::fromRaw( array() );
 
-        return [
-            'product_id' => $productId,
-            'variation_id' => $variationId,
-            'target_id' => $targetId,
-            'billing_mode' => $billingMode,
-            'capacity_per_day' => $capacityPerDay,
-            'effective_capacity_per_day' => $effectiveCapacity,
-            'min_units' => $minUnits,
-            'blackouts' => $blackouts,
-            'version' => $this->buildVersion($productId, $variationId, $siteSettings),
-        ];
-    }
+		$blackouts         = BlackoutIndex::merge( $parentBlackouts, $variationBlackouts );
+		$effectiveCapacity = max( 1, $capacityPerDay );
 
-    private function siteString(array $settings, string $key, string $fallback): string
-    {
-        $value = isset($settings[$key]) ? sanitize_text_field((string) $settings[$key]) : '';
-        return $value !== '' ? $value : $fallback;
-    }
+		return array(
+			'product_id'                 => $productId,
+			'variation_id'               => $variationId,
+			'target_id'                  => $targetId,
+			'billing_mode'               => $billingMode,
+			'capacity_per_day'           => $capacityPerDay,
+			'effective_capacity_per_day' => $effectiveCapacity,
+			'min_units'                  => $minUnits,
+			'blackouts'                  => $blackouts,
+			'version'                    => $this->buildVersion( $productId, $variationId, $siteSettings ),
+		);
+	}
 
-    private function siteInt(array $settings, string $key, int $fallback, int $minimum): int
-    {
-        if (! isset($settings[$key]) || $settings[$key] === '') {
-            return $fallback;
-        }
+	private function siteString( array $settings, string $key, string $fallback ): string {
+		$value = isset( $settings[ $key ] ) ? sanitize_text_field( (string) $settings[ $key ] ) : '';
+		return $value !== '' ? $value : $fallback;
+	}
 
-        return max($minimum, absint($settings[$key]));
-    }
+	private function siteInt( array $settings, string $key, int $fallback, int $minimum ): int {
+		if ( ! isset( $settings[ $key ] ) || $settings[ $key ] === '' ) {
+			return $fallback;
+		}
 
-    private function metaIntWithInheritance(int $productId, int $variationId, string $metaKey, int $fallback, int $minimum): int
-    {
-        $variationRaw = $variationId > 0 ? get_post_meta($variationId, $metaKey, true) : '';
-        if ($variationId > 0 && $variationRaw !== '') {
-            return max($minimum, absint($variationRaw));
-        }
+		return max( $minimum, absint( $settings[ $key ] ) );
+	}
 
-        $productRaw = get_post_meta($productId, $metaKey, true);
-        if ($productRaw !== '') {
-            return max($minimum, absint($productRaw));
-        }
+	private function metaIntWithInheritance( int $productId, int $variationId, string $metaKey, int $fallback, int $minimum ): int {
+		$variationRaw = $variationId > 0 ? get_post_meta( $variationId, $metaKey, true ) : '';
+		if ( $variationId > 0 && $variationRaw !== '' ) {
+			return max( $minimum, absint( $variationRaw ) );
+		}
 
-        return $fallback;
-    }
+		$productRaw = get_post_meta( $productId, $metaKey, true );
+		if ( $productRaw !== '' ) {
+			return max( $minimum, absint( $productRaw ) );
+		}
 
-    private function normalizeBillingMode(string $billingMode): string
-    {
-        return in_array($billingMode, ['day', 'night'], true) ? $billingMode : 'day';
-    }
+		return $fallback;
+	}
 
-    private function buildVersion(int $productId, int $variationId, array $siteSettings): string
-    {
-        $payload = [
-            'site_settings' => [
-                'billing_mode' => $this->normalizeBillingMode((string) ($siteSettings['billing_mode'] ?? 'day')),
-                'default_min_units' => $siteSettings['default_min_units'] ?? 1,
-                'blocked_order_statuses' => $siteSettings['blocked_order_statuses'] ?? [],
-            ],
-            'product_meta' => [
-                '_devawbrentbk_capacity_per_day' => get_post_meta($productId, '_devawbrentbk_capacity_per_day', true),
-                '_devawbrentbk_min_units' => get_post_meta($productId, '_devawbrentbk_min_units', true),
-                '_devawbrentbk_blackouts' => BlackoutIndex::fromRaw(get_post_meta($productId, '_devawbrentbk_blackouts', true))->all(),
-            ],
-            'variation_meta' => $variationId > 0 ? [
-                '_devawbrentbk_capacity_per_day' => get_post_meta($variationId, '_devawbrentbk_capacity_per_day', true),
-                '_devawbrentbk_min_units' => get_post_meta($variationId, '_devawbrentbk_min_units', true),
-                '_devawbrentbk_blackouts' => BlackoutIndex::fromRaw(get_post_meta($variationId, '_devawbrentbk_blackouts', true))->all(),
-            ] : [],
-        ];
+	private function normalizeBillingMode( string $billingMode ): string {
+		return in_array( $billingMode, array( 'day', 'night' ), true ) ? $billingMode : 'day';
+	}
 
-        return md5(wp_json_encode($payload) ?: '');
-    }
+	private function buildVersion( int $productId, int $variationId, array $siteSettings ): string {
+		$payload = array(
+			'site_settings'  => array(
+				'billing_mode'           => $this->normalizeBillingMode( (string) ( $siteSettings['billing_mode'] ?? 'day' ) ),
+				'default_min_units'      => $siteSettings['default_min_units'] ?? 1,
+				'blocked_order_statuses' => $siteSettings['blocked_order_statuses'] ?? array(),
+			),
+			'product_meta'   => array(
+				'_devawbrentbk_capacity_per_day' => get_post_meta( $productId, '_devawbrentbk_capacity_per_day', true ),
+				'_devawbrentbk_min_units'        => get_post_meta( $productId, '_devawbrentbk_min_units', true ),
+				'_devawbrentbk_blackouts'        => BlackoutIndex::fromRaw( get_post_meta( $productId, '_devawbrentbk_blackouts', true ) )->all(),
+			),
+			'variation_meta' => $variationId > 0 ? array(
+				'_devawbrentbk_capacity_per_day' => get_post_meta( $variationId, '_devawbrentbk_capacity_per_day', true ),
+				'_devawbrentbk_min_units'        => get_post_meta( $variationId, '_devawbrentbk_min_units', true ),
+				'_devawbrentbk_blackouts'        => BlackoutIndex::fromRaw( get_post_meta( $variationId, '_devawbrentbk_blackouts', true ) )->all(),
+			) : array(),
+		);
+
+		return md5( wp_json_encode( $payload ) ?: '' );
+	}
 }
