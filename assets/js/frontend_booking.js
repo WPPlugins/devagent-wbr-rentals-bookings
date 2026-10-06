@@ -2,7 +2,37 @@
     'use strict';
 
     var config = window.devawbrentbkBooking || null;
-    if (!config || !config.restUrl || typeof window.AirDatepicker === 'undefined') {
+
+    function resolveConfigFromSurface() {
+        if (config && config.restUrl) {
+            return config;
+        }
+
+        var surface = document.querySelector('.devawbrentbk-booking-surface[data-devawbrentbk-config]');
+        if (!surface) {
+            return null;
+        }
+
+        var serialized = surface.getAttribute('data-devawbrentbk-config');
+        if (!serialized) {
+            return null;
+        }
+
+        try {
+            var parsed = JSON.parse(serialized);
+            if (!parsed || !parsed.restUrl) {
+                return null;
+            }
+
+            config = parsed;
+            window.devawbrentbkBooking = parsed;
+            return parsed;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    if (typeof window.AirDatepicker === 'undefined') {
         return;
     }
 
@@ -739,8 +769,19 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    function boot() {
+        config = resolveConfigFromSurface();
+        if (!config || !config.restUrl) {
+            return;
+        }
+
         var surfaces = document.querySelectorAll('.devawbrentbk-booking-surface');
         surfaces.forEach(initSurface);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
 })();
