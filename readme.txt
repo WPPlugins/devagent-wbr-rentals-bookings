@@ -7,7 +7,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
 WC tested up to: 11.1.2
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,13 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 == Changelog ==
 
+= 1.2.4 =
+* Highlights only actually selected booking dates; hover-previewed endpoints no longer retain selected borders.
+* Fills the days between confirmed range endpoints with a pale blue background, including across month boundaries.
+* Enforces minimum booking days or nights in the frontend, WooCommerce add-to-cart and classic/Store API checkout validation.
+* Makes an empty Minimum units field on a Simple booking product inherit the global minimum again.
+* Maintains booking-mode and add-on extension contracts, existing metadata, and installed booking functionality; no data migration.
+
 = 1.2.3 =
 * Fixes date-range calendar initialization when WordPress does not emit the localized frontend configuration during single-product block-theme rendering.
 * Adds a per-booking-surface configuration fallback while preserving the public `window.devawbrentbkBooking` contract.
@@ -159,6 +166,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.2.4 =
+Fixes calendar date selection and highlights the complete selected range. Improves minimum booking-length enforcement in the frontend, cart and checkout. No data migration is required.
 
 = 1.2.3 =
 Fixes frontend date-range calendar initialization on single-product pages while preserving existing booking and extension contracts.

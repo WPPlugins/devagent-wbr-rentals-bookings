@@ -132,9 +132,7 @@
     color: #a7aaad;
 }
 
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected-,
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from-,
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to- {
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected- {
     background: #ffffff;
     color: #0b4f8a;
     border: 2px solid #1e73be;
@@ -145,9 +143,7 @@
     color: #0f2f4a;
 }
 
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected- .devawbrentbk-day-number,
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from- .devawbrentbk-day-number,
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to- .devawbrentbk-day-number {
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected- .devawbrentbk-day-number {
     color: #0b4f8a;
     font-weight: 700;
 }
@@ -258,9 +254,7 @@
     color: #b8bcc2;
 }
 
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected-,
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from-,
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to- {
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected- {
     background: #ffffff;
     color: #0b4f8a;
     border: 2px solid #1e73be;
@@ -296,9 +290,24 @@
     display: none;
 }
 
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected- .devawbrentbk-day-capacity,
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-from- .devawbrentbk-day-capacity,
-.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-range-to- .devawbrentbk-day-capacity {
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.-selected- .devawbrentbk-day-capacity {
     color: #0b4f8a;
     font-weight: 600;
+}
+
+/*
+ * Only confirmed interior booking dates receive the range fill.
+ * This selector intentionally follows (and overrides) the neutral available,
+ * limited and adjacent-month backgrounds above. Air Datepicker's -in-range-
+ * also applies to hover previews, so it must not determine confirmed styling.
+ */
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-available.is-confirmed-range-interior,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-limited.is-confirmed-range-interior {
+    background: #dfefff;
+    color: #0f2f4a;
+}
+
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-available.is-confirmed-range-interior .devawbrentbk-day-number,
+.devawbrentbk-booking-calendar .air-datepicker-cell.-day-.devawbrentbk-day.is-limited.is-confirmed-range-interior .devawbrentbk-day-number {
+    color: #0b4f8a;
 }

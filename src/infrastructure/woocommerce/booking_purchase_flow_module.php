@@ -37,6 +37,7 @@ final class BookingPurchaseFlowModule {
 		add_filter( 'woocommerce_get_item_data', array( $this, 'renderCartItemData' ), 10, 2 );
 		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'persistOrderItemMeta' ), 10, 4 );
 		add_action( 'woocommerce_checkout_process', array( $this, 'revalidateCheckout' ) );
+		add_action( 'woocommerce_store_api_validate_cart_item', array( $this, 'validateStoreApiCartItem' ), 10, 2 );
 		add_filter( 'woocommerce_order_item_get_formatted_meta_data', array( $this, 'filterFormattedOrderItemMeta' ), 10, 2 );
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( $this, 'hideBookingModeOrderMeta' ), 10, 1 );
 	}
@@ -276,39 +277,42 @@ final class BookingPurchaseFlowModule {
 		$definition->orderPersistence()->persist( $item, $cartItemKey, $values, $order, $payload );
 	}
 
+
 	public function revalidateCheckout(): void {
 		if ( ! WC()->cart instanceof \WC_Cart ) {
 			return;
 		}
 
 		foreach ( WC()->cart->get_cart() as $cartItem ) {
-			$booking_mode = $this->bookingModeFromCartItem( $cartItem );
-			if ( $booking_mode === '' ) {
+			$message = $this->cartItemValidationError( $cartItem );
+			if ( $message === null ) {
 				continue;
 			}
 
-			$definition = $this->booking_mode_registry->get( $booking_mode );
-			if ( $definition === null ) {
-				$this->addCheckoutUnavailableModeNotice();
-				continue;
-			}
+			wc_add_notice(
+				sprintf(
+					/* translators: %s: booking validation error */
+					__( 'Your booking could not be confirmed at checkout: %s', 'devagent-wbr-rentals-bookings' ),
+					$message
+				),
+				'error'
+			);
+		}
+	}
 
-			$productId   = isset( $cartItem['product_id'] ) ? absint( $cartItem['product_id'] ) : 0;
-			$variationId = isset( $cartItem['variation_id'] ) ? absint( $cartItem['variation_id'] ) : 0;
-			$quantity    = isset( $cartItem['quantity'] ) ? max( 1, absint( $cartItem['quantity'] ) ) : 1;
-			$validation  = $definition->requestHandler()->revalidateCartItem( $productId, $variationId, $quantity, $cartItem );
+	/**
+	 * Store API checkout and cart blocks do not execute the classic
+	 * woocommerce_checkout_process action. Reject invalid bookings there too.
+	 *
+	 * @param array<string,mixed> $cart_item
+	 * @throws \Exception When the booking cannot be validated.
+	 */
+	public function validateStoreApiCartItem( \WC_Product $product, array $cart_item ): void {
+		unset( $product );
 
-			if ( ! $validation->isValid() ) {
-				$message = $validation->errors()[0] ?? __( 'A booking in your cart is no longer available.', 'devagent-wbr-rentals-bookings' );
-				wc_add_notice(
-					sprintf(
-						/* translators: %s: booking validation error */
-						__( 'Your booking could not be confirmed at checkout: %s', 'devagent-wbr-rentals-bookings' ),
-						$message
-					),
-					'error'
-				);
-			}
+		$message = $this->cartItemValidationError( $cart_item );
+		if ( $message !== null ) {
+			throw new \Exception( esc_html( $message ) );
 		}
 	}
 
@@ -363,6 +367,34 @@ final class BookingPurchaseFlowModule {
 		}
 
 		return $hidden_meta;
+	}
+
+
+	/**
+	 * @param array<string,mixed> $cart_item
+	 */
+	private function cartItemValidationError( array $cart_item ): ?string {
+		$productId   = isset( $cart_item['product_id'] ) ? absint( $cart_item['product_id'] ) : 0;
+		$variationId = isset( $cart_item['variation_id'] ) ? absint( $cart_item['variation_id'] ) : 0;
+		$bookingMode = $this->bookingModeFromCartItem( $cart_item );
+
+		if ( $bookingMode === '' ) {
+			return $this->isBookingEnabled( $productId, $variationId )
+				? __( 'Booking dates are missing. Please remove this item and select the dates again.', 'devagent-wbr-rentals-bookings' )
+				: null;
+		}
+
+		$resolution = $this->booking_mode_resolver->resolve( $productId, $variationId );
+		$definition = $this->booking_mode_registry->get( $bookingMode );
+		if ( ! $resolution->isAvailable() || $resolution->bookingMode() !== $bookingMode || $definition === null ) {
+			return __( 'The booking mode configured for this product is not currently available. Please contact the store or try again later.', 'devagent-wbr-rentals-bookings' );
+		}
+
+		$quantity   = isset( $cart_item['quantity'] ) ? max( 1, absint( $cart_item['quantity'] ) ) : 1;
+		$validation = $definition->requestHandler()->revalidateCartItem( $productId, $variationId, $quantity, $cart_item );
+		return $validation->isValid()
+			? null
+			: ( $validation->errors()[0] ?? __( 'A booking in your cart is no longer available.', 'devagent-wbr-rentals-bookings' ) );
 	}
 
 	private function requestContainsAnyBookingData(): bool {

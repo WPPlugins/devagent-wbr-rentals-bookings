@@ -78,6 +78,7 @@ final class DateRangeFrontendRenderer implements BookingFrontendRendererInterfac
 			'restUrl'                   => esc_url_raw( rest_url( trim( $namespace, '/' ) . $route ) ),
 			'productId'                 => $product_id,
 			'billingMode'               => (string) ( $effective_settings['billing_mode'] ?? $settings['billing_mode'] ),
+			'minUnits'                  => max( 1, (int) ( $effective_settings['min_units'] ?? 1 ) ),
 			'showRemainingAvailability' => (string) $settings['show_remaining_availability'],
 			'showQuantitySelector'      => (string) ( $settings['show_quantity_selector'] ?? 'no' ),
 			'resourceLabelSingular'     => (string) $settings['resource_label_singular'],
@@ -93,6 +94,8 @@ final class DateRangeFrontendRenderer implements BookingFrontendRendererInterfac
 				'requestFailed'               => __( 'Availability could not be loaded. Please reload the page and try again.', 'devagent-wbr-rentals-bookings' ),
 				'selectionRequired'           => __( 'Choose the booking date or date range before adding the product to the cart.', 'devagent-wbr-rentals-bookings' ),
 				'selectionReady'              => __( 'Selected booking:', 'devagent-wbr-rentals-bookings' ),
+				/* translators: %d: minimum number of days or nights required for a booking. */
+				'minimumUnitsRequired'        => __( 'This booking requires at least %d units.', 'devagent-wbr-rentals-bookings' ),
 				'available'                   => __( 'Available', 'devagent-wbr-rentals-bookings' ),
 				'limited'                     => __( 'Limited', 'devagent-wbr-rentals-bookings' ),
 				'unavailable'                 => __( 'Unavailable', 'devagent-wbr-rentals-bookings' ),

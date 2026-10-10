@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DevAgent WBR 1.2.2\n"
+"Project-Id-Version: DevAgent WBR 1.2.4\n"
 "Report-Msgid-Bugs-To: https://devagent.es/devagent-wbr/\n"
 "POT-Creation-Date: 2026-08-24 18:30+0000\n"
 "MIME-Version: 1.0\n"
@@ -1065,4 +1065,7 @@ msgstr ""
 
 #: src/infrastructure/woocommerce/booking_purchase_flow_module.php
 msgid "A booking in your cart uses a booking mode that is no longer available. Checkout cannot continue until that booking is removed or the required add-on is restored."
+msgstr ""
+
+msgid "Booking dates are missing. Please remove this item and select the dates again."
 msgstr ""

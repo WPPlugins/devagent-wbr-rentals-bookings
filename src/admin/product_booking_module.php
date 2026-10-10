@@ -940,11 +940,12 @@ final class ProductBookingModule {
 			$this->sanitizePositiveInt( $payload['_devawbrentbk_capacity_per_day'] ?? '', 1, $allow_empty_inheritance ),
 			$allow_empty_inheritance
 		);
+		// A blank minimum inherits the global default, even for simple bookings.
 		$this->persistMetaValue(
 			$entity_id,
 			'_devawbrentbk_min_units',
-			$this->sanitizePositiveInt( $payload['_devawbrentbk_min_units'] ?? '', 1, $allow_empty_inheritance ),
-			$allow_empty_inheritance
+			$this->sanitizePositiveInt( $payload['_devawbrentbk_min_units'] ?? '', 1, true ),
+			true
 		);
 	}
 

@@ -244,6 +244,7 @@
         var pendingMonths = new Set();
         var todayYmd = typeof config.todayYmd === 'string' ? config.todayYmd : formatYmd(new Date());
         var picker = null;
+        var minUnits = Math.max(1, parseInt(config.minUnits, 10) || 1);
 
         function monthKeyFromDate(date) {
             return date.getFullYear() + '-' + pad(date.getMonth() + 1);
@@ -340,9 +341,24 @@
             return diff >= 0 ? diff + 1 : null;
         }
 
+        function minimumUnitsAreSatisfied(showNotice) {
+            var units = selectedUnits();
+            if (units === null || units < minUnits) {
+                if (showNotice && units !== null) {
+                    renderFeedback(
+                        feedback,
+                        (config.i18n.minimumUnitsRequired || 'This booking requires at least %d units.').replace('%d', String(minUnits)),
+                        'warning'
+                    );
+                }
+                return false;
+            }
+            return true;
+        }
+
         function selectionIsValid() {
             var units = selectedUnits();
-            if (!variationIsReady() || units === null || !selectionReadyForSubmit()) {
+            if (!variationIsReady() || units === null || units < minUnits || !selectionReadyForSubmit()) {
                 return false;
             }
 
@@ -569,6 +585,9 @@
                     });
 
                     monthData.set(key, mapped);
+                    if (result.payload.data.effective_settings && typeof result.payload.data.effective_settings.min_units !== 'undefined') {
+                        minUnits = Math.max(1, parseInt(result.payload.data.effective_settings.min_units, 10) || 1);
+                    }
                     monthMeta.set(
                         key,
                         result.payload.data.effective_settings && typeof result.payload.data.effective_settings.effective_capacity_per_day !== 'undefined'
@@ -678,6 +697,20 @@
                     title = config.i18n.available || 'Available';
                 }
 
+                // Mark only dates strictly between two confirmed selections.
+                // Air Datepicker also applies -in-range- to hover previews, so that
+                // class alone cannot identify a completed booking selection.
+                if (!disabled && picker && Array.isArray(picker.selectedDates) && picker.selectedDates.length === 2) {
+                    var firstDate = formatYmd(picker.selectedDates[0]);
+                    var secondDate = formatYmd(picker.selectedDates[1]);
+                    var rangeStart = compareYmd(firstDate, secondDate) <= 0 ? firstDate : secondDate;
+                    var rangeEnd = compareYmd(firstDate, secondDate) <= 0 ? secondDate : firstDate;
+
+                    if (compareYmd(ymd, rangeStart) > 0 && compareYmd(ymd, rangeEnd) < 0) {
+                        classes.push('is-confirmed-range-interior');
+                    }
+                }
+
                 return {
                     disabled: disabled,
                     classes: classes.join(' '),
@@ -690,6 +723,11 @@
             },
             onSelect: function (_context) {
                 syncSelectionFromPicker('dates', true);
+                // Refresh custom day classes after selecting/clearing either endpoint.
+                picker.update({}, { silent: true });
+                if (selectionReadyForSubmit()) {
+                    minimumUnitsAreSatisfied(true);
+                }
             }
         });
 
@@ -728,6 +766,11 @@
                     return;
                 }
 
+                if (!minimumUnitsAreSatisfied(true)) {
+                    event.preventDefault();
+                    return;
+                }
+
                 if (!quantityIsAllowedForSelection()) {
                     event.preventDefault();
                 }
@@ -746,6 +789,7 @@
         var variationForm = surface.closest('form.variations_form') || document.querySelector('form.variations_form');
         if (variationForm) {
             var refreshForVariationChange = function () {
+                minUnits = Math.max(1, parseInt(config.minUnits, 10) || 1);
                 monthData.clear();
                 monthMeta.clear();
                 clearSelection('clear', true);
