@@ -7,7 +7,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
 WC tested up to: 11.1.2
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,12 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 == Changelog ==
 
+= 1.2.5 =
+* Corrects the Calendar / Bookings monthly table alignment so Reasons, Bookings and Day rules each appear under the correct heading.
+* Shows readable availability reasons such as past dates, full blocks, capacity overrides and insufficient capacity.
+* Confirms compatibility with WordPress 7.1.3. Minimum WordPress, PHP and WooCommerce requirements remain unchanged.
+* No changes to booking data, pricing, checkout validation or extension contracts; no data migration required.
+
 = 1.2.4 =
 * Highlights only actually selected booking dates; hover-previewed endpoints no longer retain selected borders.
 * Fills the days between confirmed range endpoints with a pale blue background, including across month boundaries.
@@ -166,6 +172,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.2.5 =
+Fixes the Calendar / Bookings table alignment and displays date rules in the correct column. Tested with WordPress 7.1.3. No data migration required.
 
 = 1.2.4 =
 Fixes calendar date selection and highlights the complete selected range. Improves minimum booking-length enforcement in the frontend, cart and checkout. No data migration is required.

@@ -639,8 +639,15 @@ final class CalendarBookingsModule {
 	 * @param array<string, mixed> $settings
 	 */
 	private function renderMonthGrid( array $calendar, array $settings, int $productId = 0, int $variationId = 0, string $month = '' ): void {
-		$days        = isset( $calendar['availability']['days'] ) && is_array( $calendar['availability']['days'] ) ? $calendar['availability']['days'] : array();
-		$dayBookings = isset( $calendar['day_bookings'] ) && is_array( $calendar['day_bookings'] ) ? $calendar['day_bookings'] : array();
+		$days         = isset( $calendar['availability']['days'] ) && is_array( $calendar['availability']['days'] ) ? $calendar['availability']['days'] : array();
+		$dayBookings  = isset( $calendar['day_bookings'] ) && is_array( $calendar['day_bookings'] ) ? $calendar['day_bookings'] : array();
+		$reasonLabels = array(
+			'past'              => __( 'Past date', 'devagent-wbr-rentals-bookings' ),
+			'capacity_override' => __( 'Capacity override', 'devagent-wbr-rentals-bookings' ),
+			'blackout'          => __( 'Full block', 'devagent-wbr-rentals-bookings' ),
+			'blocked_filter'    => __( 'Blocked by availability rule', 'devagent-wbr-rentals-bookings' ),
+			'capacity'          => __( 'Insufficient capacity', 'devagent-wbr-rentals-bookings' ),
+		);
 
 		echo '<table class="widefat striped devawbrentbk-calendar-table">';
 		echo '<thead><tr>';
@@ -702,6 +709,20 @@ final class CalendarBookingsModule {
 			echo '<td>' . esc_html( $statusLabel ) . '</td>';
 			echo '<td>';
 			echo esc_html( (string) max( 0, (int) $availableQty ) );
+			echo '</td>';
+			echo '<td>';
+			$reasonDescriptions = array();
+			foreach ( $reasons as $reasonCode ) {
+				if ( ! is_string( $reasonCode ) || $reasonCode === '' ) {
+					continue;
+				}
+				$reasonDescriptions[] = $reasonLabels[ $reasonCode ] ?? ucwords( str_replace( '_', ' ', $reasonCode ) );
+			}
+			if ( $reasonDescriptions === array() ) {
+				echo '<span aria-hidden="true">—</span>';
+			} else {
+				echo esc_html( implode( ', ', $reasonDescriptions ) );
+			}
 			echo '</td>';
 			echo '<td>';
 			if ( $entries === array() ) {

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DevAgent WBR 1.2.4\n"
+"Project-Id-Version: DevAgent WBR 1.2.5\n"
 "Report-Msgid-Bugs-To: https://devagent.es/devagent-wbr/\n"
 "POT-Creation-Date: 2026-08-24 18:30+0000\n"
 "MIME-Version: 1.0\n"
@@ -122,6 +122,10 @@ msgstr ""
 
 #: src/admin/calendar_bookings_module.php:680 src/admin/calendar_bookings_module.php:750
 msgid "Blocked"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php
+msgid "Blocked by availability rule"
 msgstr ""
 
 #: src/admin/admin_definitions.php:155 src/admin/admin_module.php:491
@@ -396,6 +400,10 @@ msgstr ""
 msgid "Installed add-ons"
 msgstr ""
 
+#: src/admin/calendar_bookings_module.php
+msgid "Insufficient capacity"
+msgstr ""
+
 #: src/admin/calendar_bookings_module.php:600
 msgid "Invalidate all availability cache"
 msgstr ""
@@ -583,6 +591,10 @@ msgstr ""
 
 #: src/admin/calendar_bookings_module.php:696
 msgid "Override capacity: %d"
+msgstr ""
+
+#: src/admin/calendar_bookings_module.php
+msgid "Past date"
 msgstr ""
 
 #: src/services/booking_request_validator.php:243
