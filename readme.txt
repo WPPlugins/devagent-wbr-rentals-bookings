@@ -7,7 +7,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
 WC tested up to: 11.1.2
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,28 @@ More information is available on the [DevAgent WBR website](https://devagent.es/
 * Event and party equipment.
 * Sports and outdoor equipment.
 * Any WooCommerce product rented by full days or nights.
+
+= Video tutorials =
+
+Learn DevAgent WBR Base step by step with the official nine-part video series, from installation and booking-product configuration to availability, the booking workflow and calendar management.
+
+[Watch the complete 9-video playlist](https://www.youtube.com/playlist?list=PLASiL2XAuWRU)
+
+https://www.youtube.com/watch?v=dhtdLT9qekY
+
+All episodes:
+
+* [Part 1 — Install DevAgent WBR](https://youtu.be/dhtdLT9qekY)
+* [Part 2 — First Simple Booking](https://youtu.be/xkruv8Z5R9w)
+* [Part 3 — Variable Booking Products](https://youtu.be/ZNfMsf2Bn1U)
+* [Part 4 — Day vs Night Bookings](https://youtu.be/M2isO1CpIwQ)
+* [Part 5 — Availability & Capacity](https://youtu.be/ZsSmjSuKIX0)
+* [Part 6 — Booking Flow](https://youtu.be/HjFLfz_FPzI)
+* [Part 7 — Orders & Emails](https://youtu.be/JjuTB2P2x1w)
+* [Part 8 — Calendar & Bookings](https://youtu.be/LgJoqZGdiJ0)
+* [Part 9 — Limits & Next Tools](https://youtu.be/e0zRAF-8rgQ)
+
+You can also open **DevAgent WBR > Settings > Video Tutorials** after installation to browse the episodes using thumbnail links. Videos open on YouTube; they are not embedded in the WordPress admin.
 
 = Third-party assets =
 
@@ -102,6 +124,12 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 3. Simple booking and Variable booking product types.
 
 == Changelog ==
+
+= 1.2.6 =
+* Adds a read-only Video Tutorials tab under Settings with a nine-episode guide, official playlist and direct YouTube links.
+* Adds locally packaged tutorial thumbnail support and a branded text fallback when thumbnail files are unavailable.
+* Adds the complete tutorial series to the WordPress.org description and updates version-aware release packaging.
+* Preserves existing booking settings, checkout behavior, order data, availability and public add-on contracts; no migration required.
 
 = 1.2.5 =
 * Corrects the Calendar / Bookings monthly table alignment so Reasons, Bookings and Day rules each appear under the correct heading.
@@ -172,6 +200,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.2.6 =
+Adds a Video Tutorials tab and official tutorial links without changing booking behavior or saved settings. No data migration required.
 
 = 1.2.5 =
 Fixes the Calendar / Bookings table alignment and displays date rules in the correct column. Tested with WordPress 7.1.3. No data migration required.

@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DevAgent WBR 1.2.5\n"
+"Project-Id-Version: DevAgent WBR 1.2.6\n"
 "Report-Msgid-Bugs-To: https://devagent.es/devagent-wbr/\n"
-"POT-Creation-Date: 2026-08-24 18:30+0000\n"
+"POT-Creation-Date: 2026-10-16 10:00+0200\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -1080,4 +1080,84 @@ msgid "A booking in your cart uses a booking mode that is no longer available. C
 msgstr ""
 
 msgid "Booking dates are missing. Please remove this item and select the dates again."
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Install DevAgent WBR"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "First Simple Booking"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Variable Booking Products"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Day vs Night Bookings"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Availability & Capacity"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Booking Flow"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Orders & Emails"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Calendar & Bookings"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Limits & Next Tools"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Part %d of 9"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Official video guide · 9 episodes"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Learn DevAgent WBR step by step"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Follow the complete video series to install the plugin, create booking products, configure availability, and manage reservations in WooCommerce."
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Watch the full playlist"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Watch episode 1 on YouTube (opens in a new tab)"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Tutorial episodes"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Choose any lesson to watch on YouTube. Videos are not embedded in your WordPress dashboard."
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Watch episode %1$d: %2$s on YouTube (opens in a new tab)"
+msgstr ""
+
+#: src/admin/video_tutorials_tab.php
+msgid "Watch episode"
+msgstr ""
+
+#: src/admin/admin_definitions.php
+msgid "Video Tutorials"
 msgstr ""

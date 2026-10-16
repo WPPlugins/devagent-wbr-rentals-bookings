@@ -122,6 +122,25 @@ final class AdminDefinitions {
 
 		$registry->add(
 			'tabs',
+			'devawbrentbk.settings.tabs.tutorials',
+			array(
+				'page_id'     => 'devawbrentbk.settings.page',
+				'slug'        => 'tutorials',
+				'label'       => __( 'Video Tutorials', 'devagent-wbr-rentals-bookings' ),
+				'priority'    => 30,
+				'capability'  => $capabilities['pages']['settings'],
+				'render_mode' => 'callback',
+				'renderer'    => static function (): void {
+					VideoTutorialsTab::render();
+				},
+				'form'        => array(
+					'enabled' => false,
+				),
+			)
+		);
+
+		$registry->add(
+			'tabs',
 			'devawbrentbk.settings.tabs.licenses',
 			array(
 				'page_id'                       => 'devawbrentbk.settings.page',
@@ -444,6 +463,27 @@ final class AdminDefinitions {
 				},
 			)
 		);
+
+		$registry->add(
+			'admin_assets',
+			'devawbrentbk.admin_assets.tutorials',
+			array(
+				'page_id'  => 'devawbrentbk.settings.page',
+				'tab_id'   => 'devawbrentbk.settings.tabs.tutorials',
+				'priority' => 20,
+				'visible'  => true,
+				'enabled'  => true,
+				'callback' => static function (): void {
+					wp_enqueue_style(
+						'devawbrentbk-admin-video-tutorials',
+						DEVAWBRENTBK_PLUGIN_URL . 'assets/css/admin-video-tutorials.css',
+						array( 'devawbrentbk-admin-settings' ),
+						DEVAWBRENTBK_VERSION
+					);
+				},
+			)
+		);
+
 		$registry->add(
 			'admin_assets',
 			'devawbrentbk.admin_assets.upgrade',
