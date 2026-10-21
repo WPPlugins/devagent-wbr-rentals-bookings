@@ -6,6 +6,7 @@ namespace Devawbrentbk\RentalsBookings\Admin;
 
 use Devawbrentbk\RentalsBookings\Contracts\AvailabilityServiceInterface;
 use Devawbrentbk\RentalsBookings\Contracts\BookingRepositoryInterface;
+use Devawbrentbk\RentalsBookings\Contracts\BookingModeResolverInterface;
 use Devawbrentbk\RentalsBookings\Domain\BlackoutIndex;
 use Devawbrentbk\RentalsBookings\Domain\EffectiveAvailabilitySettingsResolver;
 
@@ -21,7 +22,8 @@ final class CalendarBookingsModule {
 		private AdminModule $adminModule,
 		private AvailabilityServiceInterface $availabilityService,
 		private BookingRepositoryInterface $bookingRepository,
-		private EffectiveAvailabilitySettingsResolver $settingsResolver
+		private EffectiveAvailabilitySettingsResolver $settingsResolver,
+		private BookingModeResolverInterface $bookingModeResolver
 	) {
 	}
 
@@ -103,6 +105,10 @@ final class CalendarBookingsModule {
 			$variationId = isset( $_POST['variation_id'] ) ? absint( wp_unslash( $_POST['variation_id'] ) ) : 0;
 			$targetId    = $this->resolveWritableBookingTarget( $productId, $variationId );
 
+			if ( $productId > 0 && $this->bookingModeResolver->resolve( $productId, $variationId )->bookingMode() !== 'date_range' ) {
+				$this->redirectWithNotice( array( 'devawbrentbk_notice' => 'day_rule_wrong_mode' ) );
+			}
+
 			if ( $targetId <= 0 ) {
 				$this->redirectWithNotice( array( 'devawbrentbk_notice' => 'blackouts_invalid_target' ) );
 			}
@@ -132,6 +138,10 @@ final class CalendarBookingsModule {
 			$targetId        = $this->resolveWritableBookingTarget( $productId, $variationId );
 			$date            = isset( $_POST['date'] ) ? sanitize_text_field( (string) wp_unslash( $_POST['date'] ) ) : '';
 			$currentCapacity = isset( $_POST['current_capacity'] ) ? max( 0, absint( wp_unslash( $_POST['current_capacity'] ) ) ) : 0;
+
+			if ( $productId > 0 && $this->bookingModeResolver->resolve( $productId, $variationId )->bookingMode() !== 'date_range' ) {
+				$this->redirectWithNotice( array( 'devawbrentbk_notice' => 'day_rule_wrong_mode' ) );
+			}
 
 			if ( $targetId <= 0 || ! $this->isValidYmdDate( $date ) ) {
 				$this->redirectWithNotice( array( 'devawbrentbk_notice' => 'blackouts_invalid_target' ) );
@@ -227,6 +237,7 @@ final class CalendarBookingsModule {
 		$monthEnd            = (string) $filters['month_end'];
 		$settings            = $productId > 0 ? $this->settingsResolver->resolve( $productId, $variationId ) : null;
 		$calendar            = $productId > 0 ? $this->buildCalendarData( $productId, $variationId, $monthStart, $monthEnd ) : null;
+		$bookingMode         = $productId > 0 ? $this->bookingModeResolver->resolve( $productId, $variationId )->bookingMode() : 'date_range';
 		$listViewPlaceholder = $registry->get( 'premium_placeholders', 'devawbrentbk.premium.calendar.list_view' );
 		$listViewMessage     = is_array( $listViewPlaceholder ) ? (string) ( $listViewPlaceholder['message'] ?? '' ) : '';
 
@@ -246,8 +257,8 @@ final class CalendarBookingsModule {
 		} elseif ( ! is_array( $calendar ) || ! is_array( $settings ) ) {
 			echo '<p>' . esc_html__( 'The calendar data could not be loaded.', 'devagent-wbr-rentals-bookings' ) . '</p>';
 		} else {
-			$this->renderCalendarSummary( $productId, $variationId, $settings, $calendar );
-			$this->renderMonthGrid( $calendar, $settings, $productId, $variationId, (string) $filters['month'] );
+			$this->renderCalendarSummary( $productId, $variationId, $settings, $calendar, $bookingMode );
+			$this->renderMonthGrid( $calendar, $settings, $productId, $variationId, (string) $filters['month'], $bookingMode );
 			echo '<div class="notice notice-info inline"><p>' . esc_html( $listViewMessage !== '' ? $listViewMessage : __( 'The list calendar view can be provided by add-ons.', 'devagent-wbr-rentals-bookings' ) ) . '</p></div>';
 		}
 
@@ -255,7 +266,7 @@ final class CalendarBookingsModule {
 
 		echo '<hr />';
 		echo '<h2>' . esc_html__( 'Legend', 'devagent-wbr-rentals-bookings' ) . '</h2>';
-		$this->renderLegend();
+		$this->renderLegend( $bookingMode );
 
 		echo '</div>';
 	}
@@ -608,7 +619,7 @@ final class CalendarBookingsModule {
 	 * @param array<string, mixed> $settings
 	 * @param array<string, mixed> $calendar
 	 */
-	private function renderCalendarSummary( int $productId, int $variationId, array $settings, array $calendar ): void {
+	private function renderCalendarSummary( int $productId, int $variationId, array $settings, array $calendar, string $bookingMode ): void {
 		$product       = wc_get_product( $variationId > 0 ? $variationId : $productId );
 		$productName   = $product instanceof \WC_Product ? $product->get_name() : __( 'Selected product', 'devagent-wbr-rentals-bookings' );
 		$bookingsCount = 0;
@@ -619,6 +630,13 @@ final class CalendarBookingsModule {
 		}
 
 		echo '<p><strong>' . esc_html__( 'Selection', 'devagent-wbr-rentals-bookings' ) . ':</strong> ' . esc_html( $productName ) . '</p>';
+		if ( $bookingMode !== 'date_range' ) {
+			echo '<p><strong>' . esc_html__( 'Booking mode:', 'devagent-wbr-rentals-bookings' ) . '</strong> ' . esc_html( $bookingMode ) . '</p>';
+			echo '<p>' . esc_html__( 'Hourly availability and remaining quantity are calculated for each individual time slot, not using daily WBR capacity. Date Range day rules are inactive in this view.', 'devagent-wbr-rentals-bookings' ) . '</p>';
+			do_action( 'devawbrentbk_calendar_booking_mode_summary', $bookingMode, $productId, $variationId );
+			return;
+		}
+
 		echo '<ul style="list-style:disc;padding-left:20px;">';
 		/* translators: %s: booking billing mode. */
 		echo '<li>' . esc_html( sprintf( __( 'Billing mode: %s', 'devagent-wbr-rentals-bookings' ), (string) $settings['billing_mode'] ) ) . '</li>';
@@ -638,7 +656,7 @@ final class CalendarBookingsModule {
 	 * @param array<string, mixed> $calendar
 	 * @param array<string, mixed> $settings
 	 */
-	private function renderMonthGrid( array $calendar, array $settings, int $productId = 0, int $variationId = 0, string $month = '' ): void {
+	private function renderMonthGrid( array $calendar, array $settings, int $productId = 0, int $variationId = 0, string $month = '', string $bookingMode = 'date_range' ): void {
 		$days         = isset( $calendar['availability']['days'] ) && is_array( $calendar['availability']['days'] ) ? $calendar['availability']['days'] : array();
 		$dayBookings  = isset( $calendar['day_bookings'] ) && is_array( $calendar['day_bookings'] ) ? $calendar['day_bookings'] : array();
 		$reasonLabels = array(
@@ -669,6 +687,7 @@ final class CalendarBookingsModule {
 				'variation_id' => $variationId,
 				'month'        => $month,
 				'settings'     => $settings,
+				'booking_mode' => $bookingMode,
 			);
 			$filtered_day         = apply_filters( 'devawbrentbk_calendar_day_data', $day, $calendar_day_context );
 			if ( is_array( $filtered_day ) ) {
@@ -683,6 +702,11 @@ final class CalendarBookingsModule {
 			$capacityOverrideActive = in_array( 'capacity_override', $reasons, true );
 			$isFullBlock            = in_array( 'blackout', $reasons, true );
 			$effectiveCapacity      = (int) ( $settings['effective_capacity_per_day'] ?? 1 );
+			if ( $bookingMode !== 'date_range' ) {
+				// Never present Base daily reasons or bookings as active time-slot inventory.
+				$reasons = array();
+				$entries = array();
+			}
 			if ( $capacityOverrideActive && $availableQty !== null ) {
 				$bookedQty = 0;
 				foreach ( $entries as $entry ) {
@@ -694,7 +718,7 @@ final class CalendarBookingsModule {
 			}
 
 			$rowClasses = array( 'devawbrentbk-calendar-table__row' );
-			if ( $status === 'blocked' ) {
+			if ( $bookingMode === 'date_range' && $status === 'blocked' ) {
 				$rowClasses[] = 'devawbrentbk-calendar-table__row--blocked';
 			}
 
@@ -706,9 +730,14 @@ final class CalendarBookingsModule {
 
 			echo '<tr class="' . esc_attr( implode( ' ', $rowClasses ) ) . '">';
 			echo '<td class="devawbrentbk-calendar-table__date"><strong>' . esc_html( $date ) . '</strong></td>';
-			echo '<td>' . esc_html( $statusLabel ) . '</td>';
+			echo '<td>' . esc_html( $bookingMode === 'date_range' ? $statusLabel : __( 'By time slot', 'devagent-wbr-rentals-bookings' ) ) . '</td>';
 			echo '<td>';
-			echo esc_html( (string) max( 0, (int) $availableQty ) );
+			if ( $bookingMode === 'date_range' ) {
+				echo esc_html( (string) max( 0, (int) $availableQty ) );
+			} else {
+				echo esc_html__( 'By slot', 'devagent-wbr-rentals-bookings' );
+				do_action( 'devawbrentbk_calendar_booking_mode_remaining', $bookingMode, $date, $productId, $variationId );
+			}
 			echo '</td>';
 			echo '<td>';
 			$reasonDescriptions = array();
@@ -758,6 +787,8 @@ final class CalendarBookingsModule {
 			echo '<td>';
 			if ( $productId <= 0 ) {
 				echo '<span aria-hidden="true">—</span>';
+			} elseif ( $bookingMode !== 'date_range' ) {
+				echo esc_html__( 'Date Range controls inactive in this mode', 'devagent-wbr-rentals-bookings' );
 			} else {
 				echo '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">';
 				$this->renderDayRuleButton( 'toggle_full_block', $productId, $variationId, $date, $month, $effectiveCapacity, $isFullBlock ? __( 'Unblock', 'devagent-wbr-rentals-bookings' ) : __( 'Full block', 'devagent-wbr-rentals-bookings' ), 'secondary' );
@@ -781,7 +812,11 @@ final class CalendarBookingsModule {
 		echo '</tbody></table>';
 	}
 
-	private function renderLegend(): void {
+	private function renderLegend( string $bookingMode = 'date_range' ): void {
+		if ( $bookingMode !== 'date_range' ) {
+			echo '<p>' . esc_html__( 'This table does not aggregate Hourly slot inventory. Check availability for the specific time slot on the product booking form.', 'devagent-wbr-rentals-bookings' ) . '</p>';
+			return;
+		}
 		echo '<ul style="list-style:disc;padding-left:20px;">';
 		echo '<li><strong>' . esc_html__( 'Available', 'devagent-wbr-rentals-bookings' ) . '</strong> — ' . esc_html__( 'The day can still accept the requested quantity.', 'devagent-wbr-rentals-bookings' ) . '</li>';
 		echo '<li><strong>' . esc_html__( 'Limited', 'devagent-wbr-rentals-bookings' ) . '</strong> — ' . esc_html__( 'The day is partially occupied but still has remaining capacity.', 'devagent-wbr-rentals-bookings' ) . '</li>';
@@ -845,13 +880,14 @@ final class CalendarBookingsModule {
 			'blackouts_saved'           => __( 'Blackouts were saved and related cache was invalidated.', 'devagent-wbr-rentals-bookings' ),
 			'day_rule_saved'            => __( 'The day rule was saved and related availability cache was invalidated.', 'devagent-wbr-rentals-bookings' ),
 			'blackouts_invalid_target'  => __( 'The blackout target was not valid.', 'devagent-wbr-rentals-bookings' ),
+			'day_rule_wrong_mode'       => __( 'Daily capacity and blackout controls are only available in Date Range booking mode.', 'devagent-wbr-rentals-bookings' ),
 		);
 
 		if ( ! isset( $messages[ $notice ] ) ) {
 			return;
 		}
 
-		$class = $notice === 'blackouts_invalid_target' ? 'notice notice-error' : 'notice notice-success';
+		$class = in_array( $notice, array( 'blackouts_invalid_target', 'day_rule_wrong_mode' ), true ) ? 'notice notice-error' : 'notice notice-success';
 		echo '<div class="' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $messages[ $notice ] ) . '</p></div>';
 	}
 

@@ -277,7 +277,8 @@ final class Plugin {
 				$container->get( 'admin.module' ),
 				$container->get( 'services.availability' ),
 				$container->get( 'infrastructure.booking_repository' ),
-				$container->get( 'domain.effective_availability_settings_resolver' )
+				$container->get( 'domain.effective_availability_settings_resolver' ),
+				$container->get( 'booking_modes.resolver' )
 			)
 		);
 		$container->set(

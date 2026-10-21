@@ -7,7 +7,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
 WC tested up to: 11.1.2
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 == Changelog ==
 
+= 1.2.7 =
+* Calendar / Bookings distinguishes Hourly per-slot availability from Base Date Range daily remaining and hides day-capacity controls when Hourly mode is selected. Existing Date Range behavior is preserved; no data migration is required.
+
 = 1.2.6 =
 * Adds a read-only Video Tutorials tab under Settings with a nine-episode guide, official playlist and direct YouTube links.
 * Adds locally packaged tutorial thumbnail support and a branded text fallback when thumbnail files are unavailable.
@@ -200,6 +203,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.2.7 =
+Fixes the Calendar / Bookings view when an Hourly add-on is active: per-slot inventory is no longer presented as Base daily Remaining. Date Range bookings, reservations and saved settings are preserved. No data migration required.
 
 = 1.2.6 =
 Adds a Video Tutorials tab and official tutorial links without changing booking behavior or saved settings. No data migration required.
