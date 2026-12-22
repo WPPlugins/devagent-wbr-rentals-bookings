@@ -2,12 +2,12 @@
 Contributors: devagent
 Tags: woocommerce, booking, rental, woocommerce booking, rental booking
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.5
-WC tested up to: 11.1.2
-Stable tag: 1.2.7
+WC tested up to: 11.4
+Stable tag: 1.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,10 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 
 == Changelog ==
 
+= 1.2.8 =
+* Tested with WordPress 7.2 and WooCommerce 11.4 (classic and block themes, Cart and Checkout blocks, HPOS and legacy order storage).
+* No functional changes; existing bookings, settings and add-on contracts are unchanged. No data migration required.
+
 = 1.2.7 =
 * Calendar / Bookings distinguishes Hourly per-slot availability from Base Date Range daily remaining and hides day-capacity controls when Hourly mode is selected. Existing Date Range behavior is preserved; no data migration is required.
 
@@ -203,6 +207,9 @@ By default, DevAgent WBR keeps its settings and product booking rules so you can
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.2.8 =
+Compatibility release for WordPress 7.2 and WooCommerce 11.4. No functional changes and no data migration required.
 
 = 1.2.7 =
 Fixes the Calendar / Bookings view when an Hourly add-on is active: per-slot inventory is no longer presented as Base daily Remaining. Date Range bookings, reservations and saved settings are preserved. No data migration required.

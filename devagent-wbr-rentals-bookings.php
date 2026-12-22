@@ -3,7 +3,7 @@
  * Plugin Name: DevAgent WBR — Rentals and Bookings for WooCommerce
  * Plugin URI:  https://devagent.es/devagent-wbr/
  * Description: Lightweight and extensible rentals and bookings for WooCommerce.
- * Version:     1.2.7
+ * Version:     1.2.8
  * Author:      DevAgent
  * Author URI:  https://devagent.es
  * Text Domain: devagent-wbr-rentals-bookings
@@ -12,7 +12,7 @@
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * WC requires at least: 8.5
- * WC tested up to: 11.1.2
+ * WC tested up to: 11.4
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -52,7 +52,7 @@ if ( ! defined( 'DEVAWBRENTBK_FALLBACK_SLUG' ) ) {
 }
 
 if ( ! defined( 'DEVAWBRENTBK_VERSION' ) ) {
-	define( 'DEVAWBRENTBK_VERSION', '1.2.7' );
+	define( 'DEVAWBRENTBK_VERSION', '1.2.8' );
 }
 
 if ( ! defined( 'DEVAWBRENTBK_REQUIRED_PHP' ) ) {
